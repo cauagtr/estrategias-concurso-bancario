@@ -199,6 +199,8 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
 
 /* ── CHAT ──────────────────────────────────────────────── */
 #page-ia{display:flex;flex-direction:column;padding-bottom:0;}
+.ia-body{flex:1;display:flex;flex-direction:column;min-height:0;}
+.ia-main-col{flex:1;display:flex;flex-direction:column;min-height:0;}
 .chat-area{display:flex;flex-direction:column;gap:10px;padding:14px 14px 10px;flex:1;}
 .bubble{max-width:80%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;white-space:pre-wrap;}
 .bubble.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px;}
@@ -285,6 +287,117 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
 .sheet-header h2{font-size:18px;font-weight:700;}
 .sheet-body{padding:16px 20px;}
 .hidden{display:none!important;}
+
+/* ── DRAWER LATERAL DA IA (acionado só no desktop via JS, mas a base
+     fica sempre definida para garantir que fique inerte/invisível
+     em qualquer largura quando não está ".active") ───────────── */
+#ia-drawer-overlay{
+  position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.32);
+  display:flex;justify-content:flex-end;opacity:0;visibility:hidden;
+  pointer-events:none;transition:opacity .25s;
+}
+#ia-drawer-overlay.active{opacity:1;visibility:visible;pointer-events:auto;}
+.ia-drawer{
+  width:420px;max-width:90vw;height:100%;background:var(--bg);
+  box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);
+  transition:transform .35s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;
+}
+#ia-drawer-overlay.active .ia-drawer{transform:translateX(0);}
+.ia-drawer-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:0.5px solid var(--border);}
+.ia-drawer-header h2{font-size:17px;font-weight:700;}
+#ia-drawer-body{flex:1;display:flex;flex-direction:column;min-height:0;}
+
+/* ══════════════════════════════════════════════════════
+   DESKTOP — site completo com sidebar fixa (≥1024px)
+   Abaixo de 1024px nada muda: continua o app mobile.
+   ══════════════════════════════════════════════════════ */
+.sidebar-top,.sidebar-profile-mini,.ia-side-panel,.sim-map-col{display:none;}
+#app-shell{transition:max-width .3s ease, border-radius .3s ease, box-shadow .3s ease, height .3s ease;}
+#tabbar{transition:width .3s ease;}
+.page-pad{transition:max-width .3s ease, padding .3s ease;}
+
+@media (min-width:1024px){
+  body{display:block;background:var(--bg);}
+  #app-shell{width:100%;max-width:none;height:100vh;margin:0;border-radius:0;box-shadow:none;flex-direction:row;}
+  .page{padding-bottom:0;}
+  .page-pad{max-width:1100px;margin:0 auto;width:100%;padding:32px 40px 60px;}
+  .navbar{padding:20px 40px 16px;}
+  .card{padding:20px;}
+  .section-title{margin:26px 2px 12px;}
+
+  /* sidebar (reaproveita o #tabbar, reorganizado via flex) */
+  #tabbar{
+    order:-1;flex:none;flex-direction:column;width:260px;height:100vh;
+    background:var(--bg2);border-top:none;border-right:0.5px solid var(--border);
+    backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;align-items:stretch;
+  }
+  .sidebar-top{display:flex;align-items:center;gap:8px;padding:22px 20px;font-weight:700;font-size:16px;border-bottom:0.5px solid var(--border);}
+  .tab-btn{
+    flex:none;flex-direction:row;justify-content:flex-start;gap:12px;
+    padding:11px 18px;margin:3px 12px;border-radius:10px;font-size:14px;font-weight:600;
+    transition:background .15s;
+  }
+  .tab-btn svg{width:20px;height:20px;}
+  .tab-btn:hover{background:var(--bg3);}
+  .tab-btn.active{background:var(--blue-light);}
+  .tab-btn:active{transform:none;}
+  .sidebar-profile-mini{
+    display:flex;align-items:center;gap:10px;padding:14px 20px;margin-top:auto;
+    border-top:0.5px solid var(--border);cursor:pointer;
+  }
+  .sidebar-mini-info{display:flex;flex-direction:column;gap:1px;}
+  .sidebar-mini-name{font-size:13px;font-weight:600;}
+  .sidebar-mini-plan{font-size:11px;color:var(--text3);}
+
+  /* Início */
+  .hero{padding:24px 32px;}
+  .hero-stats{max-width:520px;}
+  .hero-stat{padding:14px 8px;}
+  .home-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  .home-col-a{order:2;}
+  .home-col-b{order:1;}
+
+  /* Conteúdo */
+  .materias-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .materias-grid .card{margin-bottom:0;}
+  .topicos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .topicos-grid .card{margin-bottom:0;}
+  .topico-grid{display:grid;grid-template-columns:60% 40%;gap:24px;align-items:start;}
+  .topico-col-fix{position:sticky;top:96px;max-height:calc(100vh - 116px);overflow-y:auto;padding-right:4px;}
+
+  /* Simulados */
+  .simulados-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .simulados-grid .card{margin-bottom:0;}
+  .sim-rodando-grid{display:flex;gap:24px;align-items:flex-start;}
+  .sim-main-col{flex:1;max-width:700px;margin:0 auto;}
+  .sim-map-col{
+    display:block;width:230px;flex:none;position:sticky;top:96px;
+    background:var(--bg2);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;
+  }
+  .sim-map-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .sim-map-btn{aspect-ratio:1;border-radius:8px;border:none;background:var(--bg3);color:var(--text2);font-weight:700;font-size:12px;cursor:pointer;}
+  .sim-map-btn.map-correct{background:var(--green);color:#fff;}
+  .sim-map-btn.map-wrong{background:var(--red);color:#fff;}
+  .sim-map-btn.map-current{outline:2px solid var(--blue);outline-offset:1px;}
+  .resultado-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+
+  /* Assistente IA */
+  .ia-body{flex-direction:row;}
+  .ia-main-col{max-width:700px;margin:0 auto;width:100%;}
+  .ia-main-col .chips-row{display:none;}
+  .ia-side-panel{
+    display:flex;flex-direction:column;width:300px;flex:none;
+    border-left:0.5px solid var(--border);padding:18px;overflow-y:auto;
+  }
+  .ia-side-chips{display:flex;flex-direction:column;gap:8px;}
+  .ia-side-chips .chip{width:100%;text-align:left;}
+  .ia-side-history{display:flex;flex-direction:column;gap:6px;}
+  .ia-history-item{width:100%;text-align:left;}
+
+  /* Perfil */
+  .profile-header{padding:14px 0 22px;}
+  .perfil-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+}
 </style>
 </head>
 <body>
@@ -320,6 +433,7 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
   </div>
 
   <nav id="tabbar">
+    <div class="sidebar-top">🏦 <span>BancoApprova</span></div>
     <button class="tab-btn active" data-tab="inicio" onclick="switchTab('inicio')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>
       Início
@@ -340,6 +454,13 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
       Perfil
     </button>
+    <div class="sidebar-profile-mini" onclick="switchTab('perfil')">
+      <div class="avatar" style="width:34px;height:34px;font-size:14px;" id="sidebar-mini-avatar">E</div>
+      <div class="sidebar-mini-info">
+        <div class="sidebar-mini-name" id="sidebar-mini-name">Estudante</div>
+        <div class="sidebar-mini-plan">Free</div>
+      </div>
+    </div>
   </nav>
 </div>
 
@@ -383,6 +504,19 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
     <div class="sheet-handle"></div>
     <div class="sheet-header"><h2 id="sheet-title"></h2></div>
     <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- DRAWER LATERAL DA IA (desktop ≥1024px — "Explicar com IA" sem trocar de aba) -->
+<div id="ia-drawer-overlay" onclick="if(event.target===this) closeIaDrawer()">
+  <div class="ia-drawer" onclick="event.stopPropagation()">
+    <div class="ia-drawer-header">
+      <h2>🤖 Assistente IA</h2>
+      <button class="nav-icon-btn" onclick="closeIaDrawer()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="ia-drawer-body"></div>
   </div>
 </div>
 
@@ -955,6 +1089,15 @@ function switchTab(tab){
   document.getElementById('page-'+tab).classList.add('active');
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
   render[tab] && render[tab]();
+  atualizarSidebarMini();
+}
+function atualizarSidebarMini(){
+  const perfil = getPerfil();
+  const nome = (perfil && perfil.nome) || 'Estudante';
+  const elName = document.getElementById('sidebar-mini-name');
+  const elAvatar = document.getElementById('sidebar-mini-avatar');
+  if(elName) elName.textContent = nome;
+  if(elAvatar) elAvatar.textContent = nome.charAt(0).toUpperCase();
 }
 
 // objeto de render — implementado mais abaixo por aba
@@ -962,7 +1105,7 @@ const render = {
   inicio: renderInicio,
   conteudo: function(){ renderConteudo(); },
   simulados: function(){ renderSimulados(); },
-  ia: function(){ renderIA(); },
+  ia: function(){ renderIA('main'); },
   perfil: function(){ renderPerfil(); },
 };
 
@@ -1088,19 +1231,25 @@ function renderInicio(){
           '<div class="hero-stat"><b>'+pctAcerto+'%</b><span>acerto</span></div>'+
           '<div class="hero-stat"><b>'+streakDias+'</b><span>dias seguidos</span></div>'+
         '</div></div>'+
-      countdownHtml+
-      '<div class="section-title">Questão do dia</div>'+
-      '<div class="card" id="q-dia-card">'+renderQuestaoDoDiaHTML(qDia, respostaHoje)+'</div>'+
-      '<div class="section-title">Progresso por matéria</div>'+
-      '<div class="card">'+progressoMateria.map(function(p){
-        const mat = MATERIAS[p.materia];
-        return '<div style="margin-bottom:12px;"><div class="card-row" style="margin-bottom:6px;">'+
-          '<span style="font-size:13px;font-weight:600;">'+mat.icon+' '+mat.nome+'</span>'+
-          '<span class="muted">'+p.pct+'%</span></div>'+
-          '<div class="progress-track"><div class="progress-fill" style="width:'+p.pct+'%;background:var(--'+mat.cor+');"></div></div></div>';
-      }).join('')+'</div>'+
-      '<div class="section-title">Sequência de estudos</div>'+
-      '<div class="card"><div class="streak-row">'+streakHtml+'</div><div class="streak-labels">'+labelsHtml+'</div></div>'+
+      '<div class="home-grid">'+
+        '<div class="home-col-a">'+
+          countdownHtml+
+          '<div class="section-title">Questão do dia</div>'+
+          '<div class="card" id="q-dia-card">'+renderQuestaoDoDiaHTML(qDia, respostaHoje)+'</div>'+
+        '</div>'+
+        '<div class="home-col-b">'+
+          '<div class="section-title">Progresso por matéria</div>'+
+          '<div class="card">'+progressoMateria.map(function(p){
+            const mat = MATERIAS[p.materia];
+            return '<div style="margin-bottom:12px;"><div class="card-row" style="margin-bottom:6px;">'+
+              '<span style="font-size:13px;font-weight:600;">'+mat.icon+' '+mat.nome+'</span>'+
+              '<span class="muted">'+p.pct+'%</span></div>'+
+              '<div class="progress-track"><div class="progress-fill" style="width:'+p.pct+'%;background:var(--'+mat.cor+');"></div></div></div>';
+          }).join('')+'</div>'+
+          '<div class="section-title">Sequência de estudos</div>'+
+          '<div class="card"><div class="streak-row">'+streakHtml+'</div><div class="streak-labels">'+labelsHtml+'</div></div>'+
+        '</div>'+
+      '</div>'+
     '</div>';
 }
 
@@ -1110,14 +1259,30 @@ function renderInicio(){
 function explicarTopicoComIA(topicoId){
   const t = TOPICS.find(function(x){return x.id===topicoId;});
   iaPendingPrompt = 'Pode explicar mais sobre o tópico "'+t.titulo+'" ('+MATERIAS[t.materia].nome+')? Quero entender a fundo para a prova, com exemplos e possíveis pegadinhas de banca.';
-  switchTab('ia');
+  abrirIA();
 }
 function explicarQuestaoComIA(qid, altIdx){
   const q = QUESTIONS.find(function(x){return x.id===qid;});
   const letras=['A','B','C','D','E'];
   iaPendingPrompt = 'Errei esta questão:\n'+q.enunciado+'\nMarquei a alternativa '+letras[altIdx]+' ('+q.alternativas[altIdx]+').\nA correta era '+letras[q.correta]+' ('+q.alternativas[q.correta]+').\nExplique por que errei e ensine o conceito completo.';
-  switchTab('ia');
+  abrirIA();
 }
+// No desktop (≥1024px), abre num painel lateral deslizante sem trocar de aba.
+// No mobile, navega para a aba IA como antes.
+function abrirIA(){
+  if(window.innerWidth>=1024){ abrirDrawerIA(); }
+  else { switchTab('ia'); }
+}
+function abrirDrawerIA(){
+  document.getElementById('ia-drawer-overlay').classList.add('active');
+  renderIA('drawer');
+}
+function closeIaDrawer(){
+  document.getElementById('ia-drawer-overlay').classList.remove('active');
+}
+window.addEventListener('resize', function(){
+  if(window.innerWidth<1024){ closeIaDrawer(); }
+});
 
 // ───────────────────────────────────────────
 // ABA 2 — CONTEÚDO
@@ -1163,7 +1328,7 @@ function renderConteudoMaterias(){
     '</div>';
   }).join('');
   document.getElementById('page-conteudo').innerHTML =
-    '<div class="navbar"><h1>Conteúdo</h1></div><div class="page-pad">'+cardsHtml+'</div>';
+    '<div class="navbar"><h1>Conteúdo</h1></div><div class="page-pad"><div class="materias-grid">'+cardsHtml+'</div></div>';
 }
 function abrirMateria(m){ contentState = {view:'topicos', materia:m, topicoId:null}; renderConteudo(); }
 function voltarMaterias(){ contentState = {view:'materias', materia:null, topicoId:null}; renderConteudo(); }
@@ -1181,7 +1346,7 @@ function renderConteudoTopicos(){
   }).join('');
   document.getElementById('page-conteudo').innerHTML =
     '<div class="navbar"><button class="nav-back" onclick="voltarMaterias()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:17px;">'+mat.icon+' '+mat.nome+'</h1><div class="nav-side"></div></div>'+
-    '<div class="page-pad">'+itemsHtml+'</div>';
+    '<div class="page-pad"><div class="topicos-grid">'+itemsHtml+'</div></div>';
 }
 function abrirTopico(id){ contentFixAnswers = {}; contentState.view='topico'; contentState.topicoId=id; renderConteudo(); }
 function voltarTopicos(){ contentState.view='topicos'; contentState.topicoId=null; renderConteudo(); }
@@ -1199,15 +1364,21 @@ function renderConteudoTopico(){
   document.getElementById('page-conteudo').innerHTML =
     '<div class="navbar"><button class="nav-back" onclick="voltarTopicos()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:14px;">'+t.titulo+'</h1><div class="nav-side"></div></div>'+
     '<div class="page-pad">'+
-      '<div class="card theory-block"><span class="badge badge-'+mat.cor+'">'+mat.icon+' '+mat.nome+'</span>'+
-        '<h2 style="font-size:18px;margin:10px 0;">'+t.titulo+'</h2>'+
-        paragrafos+
-        '<div class="example-card"><b>📌 Exemplo prático</b><br>'+t.exemplo+'</div>'+
-        '<div class="tip-card"><b>💡 Dica de prova</b><br>'+t.dica+'</div>'+
-        '<button class="btn btn-secondary btn-block" style="margin-top:12px;" onclick="explicarTopicoComIA(\''+t.id+'\')">Explicar mais com IA 🤖</button>'+
+      '<div class="topico-grid">'+
+        '<div class="topico-col-theory">'+
+          '<div class="card theory-block"><span class="badge badge-'+mat.cor+'">'+mat.icon+' '+mat.nome+'</span>'+
+            '<h2 style="font-size:18px;margin:10px 0;">'+t.titulo+'</h2>'+
+            paragrafos+
+            '<div class="example-card"><b>📌 Exemplo prático</b><br>'+t.exemplo+'</div>'+
+            '<div class="tip-card"><b>💡 Dica de prova</b><br>'+t.dica+'</div>'+
+            '<button class="btn btn-secondary btn-block" style="margin-top:12px;" onclick="explicarTopicoComIA(\''+t.id+'\')">Explicar mais com IA 🤖</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="topico-col-fix">'+
+          '<div class="section-title">Questões de fixação</div>'+
+          fixacaoHtml+
+        '</div>'+
       '</div>'+
-      '<div class="section-title">Questões de fixação</div>'+
-      fixacaoHtml+
       '<button class="btn '+(ok?'btn-success':'btn-primary')+' btn-block" style="margin-top:6px;" onclick="marcarTopicoConcluido(\''+t.id+'\')" '+(ok?'disabled':'')+'>'+(ok?'✅ Tópico concluído':'Marcar tópico como concluído ✅')+'</button>'+
     '</div>';
 }
@@ -1302,7 +1473,7 @@ function renderSimuladosLista(){
       '</button>'+
     '</div>'+
     '<div class="pills">'+pillsHtml+'</div>'+
-    '<div class="page-pad" style="padding-top:0;">'+cardsHtml+'</div>';
+    '<div class="page-pad" style="padding-top:0;"><div class="simulados-grid">'+cardsHtml+'</div></div>';
 }
 function filtrarSimulados(f){ simState.filtro=f; renderSimulados(); }
 
@@ -1414,10 +1585,18 @@ function renderSimuladoRodando(){
     timerHtml = '<span class="timer-pill '+cls+'" id="sim-timer">⏱ '+min+':'+String(seg).padStart(2,'0')+'</span>';
   }
 
+  const mapaHtml = s.questoes.map(function(qq, i){
+    let cls = 'sim-map-btn';
+    const ans = s.respostas[qq.id];
+    if(ans!==undefined) cls += (ans===qq.correta ? ' map-correct' : ' map-wrong');
+    if(i===s.indice) cls += ' map-current';
+    return '<button class="'+cls+'" onclick="navegarSimuladoParaIndice('+i+')">'+(i+1)+'</button>';
+  }).join('');
+
   document.getElementById('page-simulados').innerHTML =
     '<div class="navbar"><button class="nav-back" onclick="confirmarSairSimulado()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Sair</button>'+
       '<h1 style="font-size:13.5px;flex:1;text-align:center;">'+s.nome+'</h1><div class="nav-side">'+timerHtml+'</div></div>'+
-    '<div class="page-pad">'+
+    '<div class="page-pad"><div class="sim-rodando-grid"><div class="sim-main-col">'+
       '<div class="muted" style="margin-bottom:6px;">Questão '+(s.indice+1)+' de '+s.questoes.length+'</div>'+
       '<div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill" style="width:'+pct+'%;background:var(--blue);"></div></div>'+
       '<div class="card">'+
@@ -1429,7 +1608,13 @@ function renderSimuladoRodando(){
         '<button class="btn btn-secondary" style="flex:1;" onclick="navegarSimulado(-1)" '+(s.indice===0?'disabled':'')+'>← Anterior</button>'+
         '<button class="btn btn-primary" style="flex:1;" onclick="'+(isUltima?'finalizarSimulado()':'navegarSimulado(1)')+'">'+(isUltima?'Finalizar':'Próxima →')+'</button>'+
       '</div>'+
-    '</div>';
+    '</div>'+
+    '<div class="sim-map-col"><div class="section-title" style="margin-top:0;">Mapa de questões</div><div class="sim-map-grid">'+mapaHtml+'</div></div>'+
+    '</div></div>';
+}
+function navegarSimuladoParaIndice(i){
+  simAtual.indice = i;
+  renderSimulados();
 }
 function selecionarAlternativaSimulado(i){
   simAtual.respostas[simAtual.questoes[simAtual.indice].id] = i;
@@ -1523,10 +1708,16 @@ function renderSimuladoResultado(){
         '</div>'+
         '<div style="font-size:40px;margin-top:6px;">'+emoji+'</div>'+
       '</div>'+
-      '<div class="section-title">Acertos por matéria</div>'+
-      '<div class="card">'+barrasMateria+'</div>'+
-      '<div class="section-title">Questões erradas</div>'+
-      erradasHtml+
+      '<div class="resultado-grid">'+
+        '<div class="resultado-col">'+
+          '<div class="section-title">Acertos por matéria</div>'+
+          '<div class="card">'+barrasMateria+'</div>'+
+        '</div>'+
+        '<div class="resultado-col">'+
+          '<div class="section-title">Questões erradas</div>'+
+          erradasHtml+
+        '</div>'+
+      '</div>'+
       '<div style="display:flex;gap:8px;margin-top:14px;">'+
         '<button class="btn btn-secondary" style="flex:1;" onclick="refazerSimulado()">Refazer</button>'+
         '<button class="btn btn-secondary" style="flex:1;" onclick="voltarListaSimulados()">Novo simulado</button>'+
@@ -1576,12 +1767,16 @@ function autoResizeChatInput(el){
   el.style.height='auto';
   el.style.height = Math.min(el.scrollHeight, 100)+'px';
 }
-function scrollChatToBottom(){
-  const area = document.getElementById('chat-area');
+function scrollChatToBottom(ctx){
+  const area = document.getElementById(ctx==='drawer' ? 'd-chat-area' : 'chat-area');
   if(area) area.scrollTop = area.scrollHeight + 200;
 }
 
-function renderIA(){
+// ctx: 'main' (aba IA) ou 'drawer' (painel lateral desktop) — cada um
+// renderiza no seu próprio container com ids prefixados, sem duplicar lógica.
+function renderIA(ctx){
+  ctx = ctx || 'main';
+  const prefix = ctx==='drawer' ? 'd-' : '';
   const historico = getChatHistory();
   const restantes = Math.max(0, IA_LIMITE_DIARIO - getIaCountHoje());
   const mostrarChips = historico.length===0;
@@ -1590,47 +1785,79 @@ function renderIA(){
     return '<div class="bubble '+(m.role==='user'?'user':'ai')+'">'+escapeHtml(m.content)+'</div>';
   }).join('');
 
-  document.getElementById('page-ia').innerHTML =
-    '<div class="navbar"><h1>Assistente IA</h1>'+
-      '<button class="nav-icon-btn" onclick="limparChat()" title="Limpar conversa">'+
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>'+
-      '</button></div>'+
-    '<div class="chat-area" id="chat-area">'+bubblesHtml+'</div>'+
-    (mostrarChips ? '<div class="chips-row" id="chips-row">'+IA_CHIPS.map(function(c){ return '<button class="chip" onclick="enviarChip(this)">'+c+'</button>'; }).join('')+'</div>' : '')+
+  const corpoHtml =
+    '<div class="chat-area" id="'+prefix+'chat-area">'+bubblesHtml+'</div>'+
+    (mostrarChips ? '<div class="chips-row" id="'+prefix+'chips-row">'+IA_CHIPS.map(function(c){ return '<button class="chip" onclick="enviarChip(this,\''+ctx+'\')">'+c+'</button>'; }).join('')+'</div>' : '')+
     '<div class="ia-count-label">'+restantes+' mensagens restantes hoje (plano Free)</div>'+
     '<div class="chat-input-bar">'+
-      '<textarea id="chat-input" rows="1" placeholder="Pergunte algo..." oninput="autoResizeChatInput(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();enviarMensagemChat();}"></textarea>'+
-      '<button class="chat-send" id="chat-send-btn" onclick="enviarMensagemChat()">'+
+      '<textarea id="'+prefix+'chat-input" rows="1" placeholder="Pergunte algo..." oninput="autoResizeChatInput(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();enviarMensagemChat(\''+ctx+'\');}"></textarea>'+
+      '<button class="chat-send" onclick="enviarMensagemChat(\''+ctx+'\')">'+
         '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
       '</button>'+
     '</div>';
 
-  scrollChatToBottom();
+  if(ctx==='drawer'){
+    document.getElementById('ia-drawer-body').innerHTML = corpoHtml;
+  } else {
+    const perguntasAnteriores = historico.filter(function(m){ return m.role==='user'; }).slice(-8).reverse();
+    const historicoHtml = perguntasAnteriores.length
+      ? perguntasAnteriores.map(function(m){
+          const msgAttr = escapeHtml(m.content).replace(/"/g,'&quot;').replace(/\n/g,'&#10;');
+          return '<button class="chip ia-history-item" onclick="reabrirPergunta(this)" data-msg="'+msgAttr+'">'+escapeHtml(truncar(m.content,60))+'</button>';
+        }).join('')
+      : '<p class="muted">Nenhuma conversa anterior ainda.</p>';
+
+    document.getElementById('page-ia').innerHTML =
+      '<div class="navbar"><h1>Assistente IA</h1>'+
+        '<button class="nav-icon-btn" onclick="limparChat()" title="Limpar conversa">'+
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>'+
+        '</button></div>'+
+      '<div class="ia-body">'+
+        '<div class="ia-main-col">'+corpoHtml+'</div>'+
+        '<div class="ia-side-panel">'+
+          '<div class="section-title" style="margin-top:0;">Atalhos rápidos</div>'+
+          '<div class="ia-side-chips">'+IA_CHIPS.map(function(c){ return '<button class="chip" onclick="enviarChip(this)">'+c+'</button>'; }).join('')+'</div>'+
+          '<div class="section-title">Histórico de conversas</div>'+
+          '<div class="ia-side-history">'+historicoHtml+'</div>'+
+        '</div>'+
+      '</div>';
+  }
+
+  scrollChatToBottom(ctx);
 
   if(iaPendingPrompt){
-    const input = document.getElementById('chat-input');
-    input.value = iaPendingPrompt;
-    autoResizeChatInput(input);
+    const input = document.getElementById(prefix+'chat-input');
+    if(input){ input.value = iaPendingPrompt; autoResizeChatInput(input); }
     iaPendingPrompt = null;
   }
 }
-function enviarChip(btn){
-  document.getElementById('chat-input').value = btn.textContent;
-  enviarMensagemChat();
+function enviarChip(btn, ctx){
+  ctx = ctx || 'main';
+  document.getElementById(ctx==='drawer' ? 'd-chat-input' : 'chat-input').value = btn.textContent;
+  enviarMensagemChat(ctx);
+}
+function reabrirPergunta(btn){
+  const input = document.getElementById('chat-input');
+  if(!input) return;
+  input.value = btn.getAttribute('data-msg');
+  autoResizeChatInput(input);
+  input.focus();
 }
 function limparChat(){
   lsSet('ba_chat_history', []);
-  renderIA();
+  renderIA('main');
+  const drawer = document.getElementById('ia-drawer-overlay');
+  if(drawer && drawer.classList.contains('active')) renderIA('drawer');
 }
-function mostrarTypingIndicator(){
-  const area = document.getElementById('chat-area');
+function mostrarTypingIndicator(ctx){
+  const area = document.getElementById(ctx==='drawer' ? 'd-chat-area' : 'chat-area');
   if(!area) return;
   const div = document.createElement('div');
   div.className = 'typing-dots';
-  div.id = 'typing-indicator';
+  div.id = ctx==='drawer' ? 'd-typing-indicator' : 'typing-indicator';
   div.innerHTML = '<span></span><span></span><span></span>';
   area.appendChild(div);
-  scrollChatToBottom();
+  scrollChatToBottom(ctx);
 }
 async function chamarAnthropicAPI(historico){
   const mensagens = historico.map(function(m){ return {role:m.role, content:m.content}; });
@@ -1656,8 +1883,9 @@ async function chamarAnthropicAPI(historico){
   const data = await res.json();
   return (data.content && data.content[0] && data.content[0].text) || '(resposta vazia)';
 }
-async function enviarMensagemChat(){
-  const input = document.getElementById('chat-input');
+async function enviarMensagemChat(ctx){
+  ctx = ctx || 'main';
+  const input = document.getElementById(ctx==='drawer' ? 'd-chat-input' : 'chat-input');
   const texto = input.value.trim();
   if(!texto) return;
   if(getIaCountHoje() >= IA_LIMITE_DIARIO){ abrirSheetLimiteIA(); return; }
@@ -1666,8 +1894,8 @@ async function enviarMensagemChat(){
   historico.push({role:'user', content:texto});
   saveChatHistory(historico);
   incrementarIaCount();
-  renderIA();
-  mostrarTypingIndicator();
+  renderIA(ctx);
+  mostrarTypingIndicator(ctx);
 
   try{
     const resposta = await chamarAnthropicAPI(getChatHistory());
@@ -1680,7 +1908,7 @@ async function enviarMensagemChat(){
     historico.push({role:'assistant', content:'Desculpe, não consegui responder agora. Verifique a chave ANTHROPIC_KEY configurada no topo do script ou tente novamente em alguns instantes.'});
     saveChatHistory(historico);
   }
-  renderIA();
+  renderIA(ctx);
 }
 function abrirSheetLimiteIA(){
   openSheet('Limite diário atingido',
@@ -1736,8 +1964,10 @@ function renderPerfil(){
         '<div class="profile-stat"><b>'+pct+'%</b><span>acerto geral</span></div>'+
         '<div class="profile-stat"><b>'+topicosConcluidos+'</b><span>tópicos concluídos</span></div>'+
       '</div>'+
-      '<div class="section-title">Caderno de erros</div>'+errosHtml+
-      '<div class="section-title">Histórico de simulados</div>'+simHtml+
+      '<div class="perfil-grid">'+
+        '<div class="perfil-col"><div class="section-title">Caderno de erros</div>'+errosHtml+'</div>'+
+        '<div class="perfil-col"><div class="section-title">Histórico de simulados</div>'+simHtml+'</div>'+
+      '</div>'+
       '<div class="section-title">Configurações</div>'+
       '<div class="card">'+
         '<div class="field"><label>Nome</label><input type="text" id="cfg-nome" value="'+escapeHtml(perfil.nome||'')+'"></div>'+
@@ -1798,6 +2028,7 @@ function salvarConfiguracoes(){
   savePerfil(perfil);
   toast('Perfil salvo!');
   renderPerfil();
+  atualizarSidebarMini();
 }
 function confirmarResetDados(){
   openSheet('Resetar todos os dados?',
