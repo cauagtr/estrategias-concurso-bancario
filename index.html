@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BancoApprova — Estudos para Concursos Bancários</title>
+<meta name="theme-color" content="#007AFF">
+<!-- <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> -->
+<style>
+:root{
+  --blue:#007AFF; --blue-light:#e8f2ff;
+  --green:#34C759; --green-light:#e8f8ed;
+  --orange:#FF9500; --orange-light:#fff3e0;
+  --red:#FF3B30; --red-light:#ffeceb;
+  --purple:#5856D6; --purple-light:#eeeeff;
+  --bg:#f2f2f7; --bg2:#ffffff; --bg3:#e5e5ea;
+  --text:#1c1c1e; --text2:#3a3a3c; --text3:#8e8e93;
+  --border:rgba(0,0,0,0.08);
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root{
+    --bg:#000000; --bg2:#1c1c1e; --bg3:#2c2c2e;
+    --text:#ffffff; --text2:#ebebf5; --text3:#8e8e93;
+    --border:rgba(255,255,255,0.08);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit;}
+::-webkit-scrollbar{display:none;}
+*{scrollbar-width:none;}
+
+/* ── DEVICE FRAME (desktop) ───────────────────────────── */
+#app-shell{
+  width:100%; max-width:430px; height:100dvh;
+  margin:0 auto; background:var(--bg);
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column;
+}
+@media (min-width:640px){
+  body{
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 0%, #2c2c34 0%, #0a0a0c 70%);
+  }
+  #app-shell{
+    height:90dvh; border-radius:40px; overflow:hidden;
+    box-shadow:0 40px 100px rgba(0,0,0,.55), 0 0 0 9px #111, 0 0 0 10px #333;
+  }
+}
+
+/* ── NAVBAR ────────────────────────────────────────────── */
+.navbar{
+  position:sticky; top:0; z-index:5;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(14px + env(safe-area-inset-top)) 16px 12px;
+  backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%);
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  border-bottom:0.5px solid var(--border);
+}
+.navbar h1{font-size:20px;font-weight:700;letter-spacing:-0.02em;}
+.navbar .nav-side{display:flex;align-items:center;gap:8px;min-width:24px;}
+.nav-back{background:none;border:none;color:var(--blue);font-size:15px;font-weight:500;display:flex;align-items:center;gap:2px;cursor:pointer;padding:4px;}
+.nav-back:active{opacity:.6;}
+.nav-icon-btn{background:none;border:none;color:var(--blue);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;}
+.nav-icon-btn:active{transform:scale(0.9);}
+
+/* ── PAGES ─────────────────────────────────────────────── */
+#pages{flex:1;position:relative;overflow:hidden;}
+.page{
+  position:absolute; inset:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  opacity:0; visibility:hidden; transform:translateX(24px);
+  transition:transform .35s cubic-bezier(.4,0,.2,1), opacity .25s;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+.page.active{opacity:1;visibility:visible;transform:translateX(0);z-index:2;}
+.page-pad{padding:16px;}
+
+/* ── TAB BAR ───────────────────────────────────────────── */
+#tabbar{
+  display:flex; position:relative; z-index:10;
+  background:color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter:blur(20px) saturate(180%); -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-top:0.5px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tab-btn{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:9px 0 7px; background:none; border:none; color:var(--text3);
+  font-size:10.5px; font-weight:500; cursor:pointer; transition:transform .15s;
+}
+.tab-btn svg{width:23px;height:23px;}
+.tab-btn.active{color:var(--blue);}
+.tab-btn:active{transform:scale(0.92);}
+
+/* ── CARDS / COMMON ────────────────────────────────────── */
+.card{background:var(--bg2);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px;}
+.card-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
+.muted{color:var(--text3);font-size:12.5px;}
+.section-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 8px;}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:none;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:600;
+  cursor:pointer;transition:transform .15s, opacity .15s; -webkit-user-select:none;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-secondary{background:var(--bg3);color:var(--text);}
+.btn-success{background:var(--green);color:#fff;}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-ghost{background:transparent;color:var(--blue);}
+.btn-block{width:100%;}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px;}
+.btn[disabled]{opacity:.45;pointer-events:none;}
+
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 14px;}
+.pill{flex:none;padding:7px 14px;border-radius:99px;background:var(--bg3);color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;transition:.15s;}
+.pill.active{background:var(--blue);color:#fff;}
+
+.progress-track{height:8px;border-radius:99px;background:var(--bg3);overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--border);background:var(--bg3);border-radius:12px;
+  padding:12px 14px;font-size:15px;color:var(--text);outline:none;transition:.15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:var(--bg2);}
+
+.badge{display:inline-flex;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:700;white-space:nowrap;}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-orange{background:var(--orange-light);color:var(--orange);}
+.badge-purple{background:var(--purple-light);color:var(--purple);}
+.badge-gray{background:var(--bg3);color:var(--text3);}
+
+.empty-state{text-align:center;padding:48px 24px;color:var(--text3);}
+.empty-state svg{margin-bottom:10px;opacity:.4;}
+.empty-state p{font-size:13.5px;}
+
+.chevron{color:var(--text3);flex:none;}
+
+/* ── HERO (Início) ─────────────────────────────────────── */
+.hero{background:linear-gradient(135deg,var(--blue) 0%,var(--purple) 100%);border-radius:20px;padding:20px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08);top:-60px;right:-40px;}
+.hero h2{font-size:19px;font-weight:700;margin-bottom:4px;position:relative;}
+.hero p{font-size:13px;opacity:.92;position:relative;line-height:1.4;}
+.hero-stats{display:flex;margin-top:16px;gap:8px;position:relative;}
+.hero-stat{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 6px;text-align:center;}
+.hero-stat b{display:block;font-size:18px;font-weight:700;}
+.hero-stat span{font-size:10.5px;opacity:.85;}
+
+.streak-row{display:flex;justify-content:space-between;gap:5px;}
+.streak-dot{flex:1;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;background:var(--bg3);color:var(--text3);max-width:34px;margin:0 auto;}
+.streak-dot.done{background:var(--green);color:#fff;}
+.streak-labels{display:flex;justify-content:space-between;margin-top:6px;}
+.streak-labels span{flex:1;text-align:center;font-size:10px;color:var(--text3);}
+
+/* ── QUESTION CARD ─────────────────────────────────────── */
+.q-meta{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.q-enunciado{font-size:15px;line-height:1.55;margin-bottom:14px;font-weight:500;}
+.q-alt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg2);margin-bottom:8px;cursor:pointer;transition:.15s;font-size:14px;line-height:1.4;}
+.q-alt:active{transform:scale(0.98);}
+.q-alt .letter{flex:none;width:23px;height:23px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;}
+.q-alt.selected{border-color:var(--blue);background:var(--blue-light);}
+.q-alt.correct{border-color:var(--green);background:var(--green-light);}
+.q-alt.correct .letter{background:var(--green);color:#fff;}
+.q-alt.wrong{border-color:var(--red);background:var(--red-light);}
+.q-alt.wrong .letter{background:var(--red);color:#fff;}
+.q-alt.disabled{pointer-events:none;}
+.q-comment{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--bg3);font-size:13px;line-height:1.55;}
+.q-comment b{display:block;margin-bottom:4px;}
+
+/* ── TOPIC THEORY ──────────────────────────────────────── */
+.theory-block p{font-size:14px;line-height:1.6;color:var(--text2);margin-bottom:10px;}
+.example-card{background:var(--blue-light);border-radius:12px;padding:14px;margin:14px 0;font-size:13.5px;line-height:1.55;}
+.tip-card{background:#fff7e0;border-radius:12px;padding:14px;margin:14px 0;font-size:13.5px;line-height:1.55;color:#5c4400;}
+@media (prefers-color-scheme: dark){.tip-card{background:#3a2e00;color:#ffe9a8;}}
+
+/* ── SIMULADO ──────────────────────────────────────────── */
+.timer-bar{display:flex;align-items:center;gap:10px;}
+.timer-pill{padding:5px 12px;border-radius:99px;font-weight:700;font-size:13px;background:var(--green-light);color:var(--green);transition:.3s;}
+.timer-pill.warn{background:var(--orange-light);color:var(--orange);}
+.timer-pill.danger{background:var(--red-light);color:var(--red);}
+.score-ring{width:140px;height:140px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:10px auto;position:relative;}
+.score-ring b{font-size:30px;}
+.score-ring span{font-size:12px;color:var(--text3);}
+
+/* ── CHAT ──────────────────────────────────────────────── */
+#page-ia{display:flex;flex-direction:column;padding-bottom:0;}
+.chat-area{display:flex;flex-direction:column;gap:10px;padding:14px 14px 10px;flex:1;}
+.bubble{max-width:80%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.5;white-space:pre-wrap;}
+.bubble.user{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:5px;}
+.bubble.ai{align-self:flex-start;background:var(--bg2);color:var(--text);border-bottom-left-radius:5px;box-shadow:var(--shadow);}
+.typing-dots{align-self:flex-start;display:flex;gap:4px;padding:13px 16px;background:var(--bg2);border-radius:18px;box-shadow:var(--shadow);}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:typing-bounce 1.2s infinite;}
+.typing-dots span:nth-child(2){animation-delay:.2s;}
+.typing-dots span:nth-child(3){animation-delay:.4s;}
+@keyframes typing-bounce{0%,60%,100%{transform:translateY(0);opacity:.5;}30%{transform:translateY(-5px);opacity:1;}}
+.chips-row{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 14px;}
+.chip{padding:9px 13px;border-radius:14px;background:var(--bg2);border:0.5px solid var(--border);font-size:12.5px;cursor:pointer;box-shadow:var(--shadow);text-align:left;}
+.chip:active{transform:scale(0.97);}
+.chat-input-bar{
+  display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top:0.5px solid var(--border);background:var(--bg2);
+}
+.chat-input-bar textarea{
+  flex:1;resize:none;max-height:100px;border:none;background:var(--bg3);border-radius:18px;
+  padding:10px 14px;font-size:14px;font-family:inherit;outline:none;color:var(--text);line-height:1.4;
+}
+.chat-send{flex:none;width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.chat-send[disabled]{opacity:.4;}
+.ia-count-label{text-align:center;font-size:11px;color:var(--text3);padding:6px 0 0;}
+
+/* ── PROFILE ───────────────────────────────────────────── */
+.profile-header{display:flex;align-items:center;gap:14px;padding:8px 0 18px;}
+.avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;flex:none;}
+.profile-stats{display:flex;gap:8px;margin-bottom:14px;}
+.profile-stat{flex:1;background:var(--bg2);border-radius:14px;box-shadow:var(--shadow);padding:12px 6px;text-align:center;}
+.profile-stat b{display:block;font-size:18px;}
+.profile-stat span{font-size:10.5px;color:var(--text3);}
+.plan-card{border-radius:16px;padding:16px;background:var(--bg2);box-shadow:var(--shadow);margin-bottom:10px;border:1.5px solid transparent;}
+.plan-card.highlight{border-color:var(--blue);}
+
+/* ── ONBOARDING ────────────────────────────────────────── */
+#onboarding{
+  position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;color:#fff;
+  background:linear-gradient(160deg,var(--blue) 0%,var(--purple) 100%);
+}
+.ob-slide{flex:1;display:none;flex-direction:column;justify-content:center;padding:40px 30px;text-align:center;}
+.ob-slide.active{display:flex;}
+.ob-icon{font-size:52px;margin-bottom:18px;}
+.ob-slide h2{font-size:24px;font-weight:700;margin-bottom:10px;}
+.ob-slide p{font-size:14.5px;opacity:.9;margin-bottom:26px;line-height:1.5;}
+.ob-options{display:flex;flex-direction:column;gap:10px;}
+.ob-opt{padding:15px;border-radius:14px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.25);color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-align:center;}
+.ob-opt.selected{background:#fff;color:var(--blue);}
+.ob-opt:active{transform:scale(0.98);}
+.ob-input{width:100%;padding:15px;border-radius:14px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font-size:15px;text-align:center;outline:none;margin-bottom:14px;}
+.ob-input::placeholder{color:rgba(255,255,255,.7);}
+.ob-skip{margin-top:10px;color:rgba(255,255,255,.75);font-size:13px;text-decoration:underline;cursor:pointer;background:none;border:none;}
+.ob-dots{display:flex;justify-content:center;gap:6px;padding-bottom:calc(28px + env(safe-area-inset-bottom));}
+.ob-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);transition:.25s;}
+.ob-dot.active{background:#fff;width:18px;border-radius:4px;}
+.ob-next{background:#fff;color:var(--blue);}
+
+/* ── TOAST ─────────────────────────────────────────────── */
+#toast-area{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:9999;pointer-events:none;}
+.toast{
+  pointer-events:auto;max-width:88%;padding:12px 18px;border-radius:14px;color:#fff;font-size:13.5px;font-weight:600;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);backdrop-filter:blur(10px);display:flex;align-items:center;gap:8px;
+  animation:toast-in .3s cubic-bezier(.4,0,.2,1);
+}
+.toast.success{background:rgba(52,199,89,.96);}
+.toast.error{background:rgba(255,59,48,.96);}
+.toast.info{background:rgba(0,122,255,.96);}
+@keyframes toast-in{from{transform:translateY(-16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+/* ── MODAL / SHEET ─────────────────────────────────────── */
+#modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;z-index:1000;
+  opacity:0;visibility:hidden;transition:opacity .25s;
+}
+#modal-overlay.active{opacity:1;visibility:visible;}
+.sheet{
+  width:100%;max-width:430px;background:var(--bg2);border-radius:24px 24px 0 0;
+  max-height:85vh;overflow-y:auto;transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.32,.72,0,1);padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+#modal-overlay.active .sheet{transform:translateY(0);}
+.sheet-handle{width:36px;height:5px;border-radius:99px;background:var(--bg3);margin:10px auto 2px;}
+.sheet-header{padding:8px 20px 14px;border-bottom:0.5px solid var(--border);}
+.sheet-header h2{font-size:18px;font-weight:700;}
+.sheet-body{padding:16px 20px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     TELA DE LOGIN — DESATIVADA POR ENQUANTO (fase atual usa
+     apenas perfil local em LocalStorage). Reaproveitada de
+     app.html (.lg-left/.lg-panel/.lg-form-wrap/.lg-input/
+     .lg-submit/.lg-brand), cores adaptadas para azul #007AFF.
+     Quando a fase de auth com Supabase começar, descomente.
+<div id="auth-screen">
+  <section class="lg-left">
+    <div class="lg-form-wrap" id="lg-panel-login">
+      <a class="lg-brand" href="#"><span class="lg-brand-mark"><span>B</span></span>BancoApprova</a>
+      <h1 class="lg-h1" style="margin-top:18px;">Entrar</h1>
+      <p class="lg-sub">Continue seus estudos para BB e Caixa.</p>
+      <div class="field"><label>Email</label><div class="lg-input"><input id="login-email" type="email" placeholder="seu@email.com"></div></div>
+      <div class="field"><label>Senha</label><div class="lg-input"><input id="login-pass" type="password" placeholder="••••••••"></div></div>
+      <button class="lg-submit" id="lg-btn-login" onclick="doLogin()">Entrar</button>
+    </div>
+  </section>
+</div>
+-->
+
+<div id="app-shell">
+
+  <div id="pages">
+    <section id="page-inicio" class="page active"></section>
+    <section id="page-conteudo" class="page"></section>
+    <section id="page-simulados" class="page"></section>
+    <section id="page-ia" class="page"></section>
+    <section id="page-perfil" class="page"></section>
+  </div>
+
+  <nav id="tabbar">
+    <button class="tab-btn active" data-tab="inicio" onclick="switchTab('inicio')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+      Início
+    </button>
+    <button class="tab-btn" data-tab="conteudo" onclick="switchTab('conteudo')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/></svg>
+      Conteúdo
+    </button>
+    <button class="tab-btn" data-tab="simulados" onclick="switchTab('simulados')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      Simulados
+    </button>
+    <button class="tab-btn" data-tab="ia" onclick="switchTab('ia')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="3"/><path d="M9 21h6M9 9h.01M15 9h.01M8 17v2M16 17v2"/></svg>
+      IA
+    </button>
+    <button class="tab-btn" data-tab="perfil" onclick="switchTab('perfil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Perfil
+    </button>
+  </nav>
+</div>
+
+<!-- ONBOARDING -->
+<div id="onboarding" class="hidden">
+  <div class="ob-slide active" data-slide="1">
+    <div class="ob-icon">🏦</div>
+    <h2>Qual concurso você quer passar?</h2>
+    <p>Vamos focar seus estudos no que mais importa.</p>
+    <div class="ob-options">
+      <button class="ob-opt" data-val="BB" onclick="obSelectConcurso(this,'BB')">Banco do Brasil</button>
+      <button class="ob-opt" data-val="Caixa" onclick="obSelectConcurso(this,'Caixa')">Caixa Econômica Federal</button>
+      <button class="ob-opt" data-val="Ambos" onclick="obSelectConcurso(this,'Ambos')">Ambos</button>
+    </div>
+  </div>
+  <div class="ob-slide" data-slide="2">
+    <div class="ob-icon">📅</div>
+    <h2>Qual a data prevista da prova?</h2>
+    <p>Isso nos ajuda a montar seu cronômetro de contagem regressiva.</p>
+    <input type="date" class="ob-input" id="ob-data-prova">
+    <button class="btn btn-primary btn-block" onclick="obNext(3)">Continuar</button>
+    <button class="ob-skip" onclick="obNext(3)">Não sei ainda</button>
+  </div>
+  <div class="ob-slide" data-slide="3">
+    <div class="ob-icon">👋</div>
+    <h2>Qual seu nome?</h2>
+    <p>Para deixar tudo mais pessoal por aqui.</p>
+    <input type="text" class="ob-input" id="ob-nome" placeholder="Seu nome">
+    <button class="btn ob-next btn-block" onclick="finishOnboarding()">Começar a estudar 🚀</button>
+  </div>
+  <div class="ob-dots">
+    <span class="ob-dot active" data-dot="1"></span>
+    <span class="ob-dot" data-dot="2"></span>
+    <span class="ob-dot" data-dot="3"></span>
+  </div>
+</div>
+
+<!-- MODAL / SHEET GLOBAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header"><h2 id="sheet-title"></h2></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div id="toast-area"></div>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════
+// SUPABASE — DESATIVADO POR ENQUANTO
+// Quando for integrar, descomente e ative:
+// ═══════════════════════════════════════════
+// const SUPABASE_URL = 'https://zuyzaqctmqndttogfxau.supabase.co'
+// const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1eXphcWN0bXFuZHR0b2dmeGF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2MzQzMjYsImV4cCI6MjA5NzIxMDMyNn0.fImCblemkPeDJyOeUmWRasefUij4cD00HLeTme3ht6Q'
+// const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+
+const ANTHROPIC_KEY = 'COLE_SUA_KEY_AQUI';
+
+const SYSTEM_PROMPT = `Você é um assistente especializado em concursos bancários brasileiros,
+focado em Conhecimentos Bancários, Vendas e Negociação e Atualidades
+do Mercado Financeiro. Seu objetivo é ajudar candidatos ao Banco do
+Brasil (Cesgranrio) e Caixa Econômica Federal (FCC/Cesgranrio).
+Seja didático, use exemplos práticos do dia a dia bancário, mencione
+o que cada banca costuma cobrar, destaque pegadinhas clássicas.
+Responda em português brasileiro. Use emojis moderadamente.`;
+
+const FRASES_MOTIVACIONAIS = [
+  'Cada questão resolvida hoje é um passo mais perto da posse. 💪',
+  'Constância vence intensidade. Estuda um pouquinho, todo dia. 📚',
+  'Quem revisa erros, não os repete na hora da prova. 🎯',
+  'Sua aprovação está sendo construída agora, nesse exato minuto. 🚀',
+  'Banca não pega quem treina pegadinha todos os dias. 🧠',
+];
+
+const MATERIAS = {
+  bancario:    {nome:'Conhecimentos Bancários', cor:'blue',   icon:'🏦', total:12},
+  vendas:      {nome:'Vendas e Negociação',     cor:'green',  icon:'🤝', total:8},
+  atualidades: {nome:'Atualidades',             cor:'orange', icon:'📰', total:6},
+};
+
+// ───────────────────────────────────────────
+// CONTEÚDO TEÓRICO — 26 TÓPICOS
+// ───────────────────────────────────────────
+const TOPICS = [
+// ═══ CONHECIMENTOS BANCÁRIOS (12) ═══
+{ id:'sfn', materia:'bancario', titulo:'SFN — Estrutura e Órgãos',
+  resumo:`O Sistema Financeiro Nacional (SFN) é o conjunto de instituições e normas que regula a intermediação de recursos entre quem tem dinheiro sobrando (poupadores) e quem precisa de crédito (tomadores). Ele se organiza em dois grandes níveis: os órgãos normativos, que definem as regras do jogo, e os órgãos supervisores/executores, que fiscalizam e fazem cumprir essas regras no dia a dia.
+
+No topo está o Conselho Monetário Nacional (CMN), órgão colegiado e deliberativo que normatiza todo o sistema, mas não fiscaliza ninguém diretamente. Abaixo dele, cada "braço" fiscaliza um pedaço do mercado: o Banco Central (Bacen) fiscaliza bancos e instituições financeiras; a CVM fiscaliza o mercado de capitais; a Susep fiscaliza seguros e capitalização; e a Previc fiscaliza os fundos de pensão (previdência complementar fechada).
+
+Quem normatiza (CMN) não fiscaliza, e quem fiscaliza (Bacen, CVM, Susep, Previc) não cria as regras gerais, apenas regulamenta detalhes técnicos dentro do que o CMN definiu.`,
+  exemplo:'Quando o CMN decide uma nova regra sobre limites de crédito consignado, é o Bacen quem fiscaliza se os bancos estão cumprindo essa regra nas agências.',
+  dica:'Pegadinha clássica da Cesgranrio/FCC: trocar as siglas, dizendo que "o CMN fiscaliza bancos" (errado) ou que "a CVM fiscaliza seguros" (errado, isso é da Susep). Memorize: CMN normatiza tudo; Bacen = bancos; CVM = mercado de capitais; Susep = seguros/capitalização; Previc = previdência fechada.' },
+
+{ id:'cmn-bacen', materia:'bancario', titulo:'CMN e Bacen — Funções e Atribuições',
+  resumo:`O CMN é composto pelo Ministro da Fazenda (presidente), Ministro do Planejamento e presidente do Banco Central — não tem estrutura própria, apenas se reúne para deliberar. Suas funções incluem fixar diretrizes da política cambial e monetária, disciplinar o crédito e regular a constituição de instituições financeiras.
+
+O Bacen é o "banco dos bancos", autarquia federal responsável por executar as diretrizes do CMN: emite moeda, fiscaliza instituições financeiras, executa a política monetária (Selic via Copom) e administra as reservas internacionais.
+
+Desde a Lei de Responsabilidade Fiscal (2000) e a autonomia do Bacen (LC 179/2021), o Bacen é proibido de financiar o Tesouro Nacional — não pode comprar diretamente títulos públicos na emissão primária para financiar gastos do governo, evitando que a autoridade monetária seja usada para cobrir déficits públicos.`,
+  exemplo:'Quando o governo precisa de dinheiro, vende títulos no mercado (Tesouro Direto, leilões) a investidores e instituições — nunca diretamente ao Bacen.',
+  dica:'Bancas testam "desde quando" o Bacen não financia o Tesouro (desde 2000/2001, reforçado em 2021). Cuidado com alternativas que dizem que isso seria permitido "em situações de crise" — é falso.' },
+
+{ id:'tipos-bancos', materia:'bancario', titulo:'Tipos de Bancos',
+  resumo:`Bancos comerciais captam depósitos à vista (conta corrente) e fazem empréstimos de curto prazo — são os únicos autorizados a manter conta corrente movimentável por cheque/cartão.
+
+Bancos de investimento não podem manter conta corrente nem captar depósito à vista; atuam com operações de médio/longo prazo, como underwriting (lançamento de ações) e fusões e aquisições.
+
+Bancos múltiplos reúnem, em um único CNPJ, pelo menos duas carteiras (uma obrigatoriamente comercial ou de investimento) — é o formato mais comum hoje (BB e Caixa são múltiplos). Bancos de desenvolvimento são estatais regionais focados em financiar projetos de desenvolvimento econômico (ex: BNDES, BRDE).`,
+  exemplo:'O Banco do Brasil opera como banco múltiplo, com carteira comercial (conta corrente do dia a dia) e carteira de investimento, dentro do mesmo CNPJ.',
+  dica:'Pegadinha: confundir banco de investimento (privado, mercado de capitais) com banco de desenvolvimento (estatal, financia desenvolvimento regional, como o BNDES).' },
+
+{ id:'op-ativas-passivas', materia:'bancario', titulo:'Operações Ativas e Passivas',
+  resumo:`Operações passivas são aquelas em que o banco capta recursos de terceiros, assumindo uma obrigação (passivo): depósitos em conta corrente, poupança, CDB, RDB, LCI, LCA.
+
+Operações ativas são o espelho: o banco empresta/concede crédito, tornando-se credor (ativo): empréstimos, financiamentos, cheque especial, cartão de crédito rotativo, desconto de duplicatas.
+
+Operações acessórias (de serviços) não envolvem captação nem crédito — são prestações cobradas via tarifa, como cobrança bancária, custódia, TED/PIX e aluguel de cofre.`,
+  exemplo:'Um CDB é o banco captando seu dinheiro (passiva); um empréstimo pessoal é o banco te emprestando (ativa); uma TED paga é acessória/serviço.',
+  dica:'Pegadinha: inverter os conceitos — dizer que "poupança é ativa" (errado, é passiva) ou "empréstimo é passivo" (errado, é ativa). ATIVA = banco empresta; PASSIVA = banco capta.' },
+
+{ id:'produtos-bancarios', materia:'bancario', titulo:'Produtos Bancários',
+  resumo:`CDB é título de captação negociável e transferível, com rentabilidade pré ou pós-fixada. RDB é parecido, mas não pode ser negociado/transferido antes do vencimento.
+
+Poupança tem liquidez diária e isenção de IR para pessoa física. LCI e LCA são isentas de IR para pessoa física, usadas para captar recursos destinados, respectivamente, ao setor imobiliário e ao agronegócio.
+
+O FGC garante esses produtos até R$ 250.000 por CPF/CNPJ por instituição (conglomerado), com teto adicional de R$ 1 milhão renovável a cada 4 anos.`,
+  exemplo:'Um cliente com R$ 200 mil em poupança e R$ 100 mil em CDB no mesmo banco tem R$ 300 mil expostos, mas o FGC só cobre até R$ 250 mil no total.',
+  dica:'Bancas testam o valor exato da garantia do FGC (R$ 250.000) e a diferença CDB (negociável) x RDB (não negociável). LCI/LCA são isentas de IR só para PF, não PJ.' },
+
+{ id:'credito-financiamento', materia:'bancario', titulo:'Crédito e Financiamento',
+  resumo:`Crédito consignado tem a parcela descontada direto da folha/benefício (INSS, servidor, FGTS), reduzindo o risco de inadimplência — por isso costuma ter as menores taxas do mercado.
+
+Financiamento é vinculado a uma finalidade específica, com o próprio bem como garantia (ex: imóvel, veículo); empréstimo é de uso livre, sem destinação obrigatória.
+
+O CET (Custo Efetivo Total) deve ser informado ao cliente antes da contratação — soma juros, tarifas e seguros em taxa anual, permitindo comparação real entre propostas.`,
+  exemplo:'Um aposentado que pega consignado do INSS paga juros bem menores que num empréstimo pessoal comum, pelo menor risco de inadimplência para o banco.',
+  dica:'Pegadinha: a banca mostra uma "taxa de juros" baixa escondendo tarifas/seguros — o que importa para comparação é o CET, não a taxa isolada.' },
+
+{ id:'cambio', materia:'bancario', titulo:'Câmbio e Mercado Internacional',
+  resumo:`O mercado de câmbio é regulado pelo Bacen, que estabelece regras para exportação, importação, remessas e investimentos internacionais, com bancos e corretoras autorizados como intermediários.
+
+A PTAX é a taxa de câmbio média, calculada e divulgada diariamente pelo Bacen com base nas operações interbancárias de dólar — serve como referência oficial, mas não é a taxa que o cliente final paga (que inclui spread da instituição).
+
+A taxa de câmbio no Brasil é flutuante desde 1999: seu valor é definido por oferta e demanda, com o Bacen intervindo pontualmente via leilões de dólar para conter volatilidade, sem meta fixa de cotação.`,
+  exemplo:'Uma empresa exportadora converte dólares recebidos para reais usando taxa próxima à PTAX do dia, mas com spread cobrado pelo banco intermediário.',
+  dica:'Pegadinha: confundir a PTAX (taxa média oficial do Bacen) com a taxa de balcão praticada ao cliente final (que inclui spread/lucro da instituição).' },
+
+{ id:'meios-pagamento', materia:'bancario', titulo:'Meios de Pagamento',
+  resumo:`O PIX é instantâneo, disponível 24h/7 dias, com liquidação em segundos. Para pessoa física é gratuito por determinação do Bacen; para pessoa jurídica as instituições podem cobrar tarifa.
+
+TED tem liquidação em horas dentro do horário bancário (valor mínimo histórico de R$3.000); DOC, hoje em desuso, tinha compensação em D+1, praticamente substituído pelo PIX.
+
+O boleto bancário é ordem de cobrança padronizada nacionalmente pela Febraban, usado tanto entre empresas e consumidores quanto para pagamento de contas.`,
+  exemplo:'Um lojista recebe PIX de clientes 24h sem custo para quem paga (PF), mas pode ter tarifa cobrada pelo banco por receber (PJ), conforme o plano contratado.',
+  dica:'Pegadinha: dizer que o PIX é "gratuito para todos, sem exceção" — errado, a gratuidade garantida pelo Bacen vale só para pessoa física.' },
+
+{ id:'open-finance', materia:'bancario', titulo:'Open Finance',
+  resumo:`Open Finance permite o compartilhamento padronizado de dados financeiros do cliente entre instituições, mediante consentimento explícito, para aumentar a concorrência e melhorar ofertas de crédito.
+
+O cliente é o "dono" dos seus dados: decide o quê, com quem e por quanto tempo compartilhar. O consentimento tem validade de até 12 meses, podendo ser revogado a qualquer momento pelo app do banco ou portal centralizado.
+
+É regulado conjuntamente por Bacen e CVM, abrangendo dados bancários, de investimentos, seguros e previdência, implementados em fases sucessivas.`,
+  exemplo:'Um cliente do Banco A que quer um empréstimo no Banco B pode autorizar o compartilhamento do seu histórico, permitindo uma taxa melhor.',
+  dica:'Pegadinha: dizer que o consentimento é "permanente" ou "irrevogável" — errado, tem prazo máximo de 12 meses e pode ser revogado a qualquer momento.' },
+
+{ id:'lavagem-dinheiro', materia:'bancario', titulo:'Prevenção à Lavagem de Dinheiro',
+  resumo:`A Lei 9.613/1998 estabelece mecanismos de prevenção e combate à ocultação de bens de origem ilícita. O COAF, vinculado ao Bacen, recebe, analisa e dissemina informações sobre operações suspeitas comunicadas pelas instituições.
+
+As instituições devem identificar clientes (KYC), manter registros e comunicar ao COAF operações suspeitas ou que ultrapassem certos limites, mesmo sem suspeita aparente.
+
+Operações em espécie iguais ou superiores a R$ 10.000 devem ser comunicadas automaticamente — é comunicação objetiva, distinta da comunicação subjetiva de operações suspeitas (que pode ocorrer em qualquer valor).`,
+  exemplo:'Um depósito em espécie de R$15.000 é automaticamente reportado ao COAF, independentemente de qualquer suspeita adicional sobre a origem.',
+  dica:'Pegadinha: confundir o limite de comunicação objetiva (R$10.000 em espécie) ou achar que só operações "suspeitas" são reportadas — há comunicações objetivas automáticas.' },
+
+{ id:'basileia-riscos', materia:'bancario', titulo:'Basileia e Riscos Bancários',
+  resumo:`Os Acordos de Basileia estabelecem requisitos mínimos de capital para os bancos suportarem riscos das operações, protegendo a solidez do sistema. No Brasil o Bacen incorpora isso via resoluções do CMN.
+
+Os quatro riscos clássicos: crédito (tomador não pagar), mercado (perdas por variação de preços/juros/câmbio), operacional (falhas internas, fraudes, erros) e liquidez (falta de caixa no curto prazo, mesmo sendo solvente no longo prazo).
+
+O Índice de Basileia mede a relação entre capital próprio e ativos ponderados pelo risco — quanto maior, mais "colchão" de segurança o banco tem.`,
+  exemplo:'Um banco com empréstimos concentrados em um único setor tem risco de crédito elevado; se o setor entrar em crise, a inadimplência sobe.',
+  dica:'Bancas trocam as definições dos quatro riscos entre si. Fixe: crédito=inadimplência; mercado=variação de preço; operacional=falha interna/fraude; liquidez=falta de caixa.' },
+
+{ id:'seguros-previdencia', materia:'bancario', titulo:'Seguros e Previdência Complementar',
+  resumo:`PGBL permite deduzir as contribuições do IR, até 12% da renda bruta anual, exigindo declaração completa — no resgate, o IR incide sobre o valor total (aportes + rendimentos).
+
+VGBL não permite dedução do IR (usado por quem faz declaração simplificada ou é isento) — no resgate, o IR incide só sobre os rendimentos, não sobre o valor total aportado.
+
+Em ambos é possível escolher tabela regressiva (alíquota cai de 35% a 10% com o tempo, ideal para longo prazo) ou progressiva (segue a tabela do IR normal, ideal para resgates de curto prazo).`,
+  exemplo:'Quem faz declaração completa e quer abater imposto todo ano tende a escolher PGBL; quem faz declaração simplificada tende a escolher VGBL.',
+  dica:'Pegadinha: trocar "PGBL deduz IR" com "VGBL deduz IR" — é o contrário do que muitos imaginam. PGBL = Pode abater (declaração completa); VGBL = tributa só o rendimento no resgate.' },
+
+// ═══ VENDAS E NEGOCIAÇÃO (8) ═══
+{ id:'fund-vendas', materia:'vendas', titulo:'Fundamentos de Vendas Bancárias',
+  resumo:`A venda consultiva investiga as necessidades reais do cliente antes de oferecer qualquer produto, agindo como um consultor financeiro que recomenda a solução mais adequada ao perfil do cliente.
+
+A venda por impulso (transacional) oferece produtos genéricos sem investigação prévia, focada em fechar rápido — gera insatisfação e cancelamentos, sendo desencorajada pelos bancos.
+
+A venda consultiva se conecta ao conceito de suitability: vender um produto de alto risco para um cliente conservador, mesmo fechando a venda, pode gerar sanções regulatórias e prejudicar a confiança do cliente.`,
+  exemplo:'Em vez de empurrar um título de capitalização para qualquer cliente, o gerente investiga se já existe reserva de emergência antes de recomendar.',
+  dica:'Bancas cobram a diferença entre venda consultiva (investigativa, foco no cliente) e transacional/por impulso (foco no produto/meta) — a postura esperada é a consultiva.' },
+
+{ id:'perfil-clientes', materia:'vendas', titulo:'Perfil e Segmentação de Clientes',
+  resumo:`Bancos segmentam clientes por renda/patrimônio: BB Estilo (BB) e Caixa Personalité (Caixa) são linhas de relacionamento para clientes de alta renda, com gerente dedicado.
+
+O perfil de investidor, definido pelo questionário de suitability (API), classifica em conservador (prioriza segurança), moderado (aceita algum risco) e arrojado (busca alta rentabilidade, tolera perdas maiores).
+
+Identificar o perfil corretamente não é só boa prática comercial — é exigência regulatória da CVM e do Bacen antes de recomendar/vender qualquer produto de investimento.`,
+  exemplo:'Um cliente conservador não deve receber recomendação de fundo de ações de alta volatilidade, mesmo com bom histórico de rendimento.',
+  dica:'Pegadinha: a banca descreve um cliente claramente conservador e oferece como "certa" uma recomendação de alto risco — identifique a violação do suitability.' },
+
+{ id:'abordagem', materia:'vendas', titulo:'Técnicas de Abordagem e Apresentação',
+  resumo:`Rapport é criar conexão de confiança e empatia no início do atendimento, através de escuta atenta e tom de voz adequado, antes de falar de qualquer produto.
+
+Escuta ativa envolve atenção total, perguntas de aprofundamento e paráfrase para confirmar entendimento, evitando interromper — é a base para captar necessidades reais, muitas vezes não ditas explicitamente.
+
+Uma boa abordagem combina rapport → escuta ativa/diagnóstico → apresentação de solução personalizada; pular etapas (ir direto à oferta) é o erro mais cobrado em prova.`,
+  exemplo:'Um gerente que pergunta "o que te traz ao banco hoje?" e realmente escuta a resposta antes de sugerir produtos está aplicando rapport e escuta ativa.',
+  dica:'Memorize a sequência: rapport → escuta ativa/diagnóstico → apresentação de solução. Cuidado com alternativas que invertem essa ordem.' },
+
+{ id:'identificacao-necessidades', materia:'vendas', titulo:'Identificação de Necessidades — SPIN',
+  resumo:`SPIN Selling estrutura a investigação em quatro perguntas: Situação (entender o contexto atual, ex: "como você organiza sua reserva hoje?"), Problema (revelar dificuldades, ex: "sente que sua reserva é suficiente?").
+
+Implicação (ampliar a percepção das consequências, ex: "e se precisasse de um valor alto de repente?") — é a etapa que mais gera urgência genuína. Necessidade de solução (levar o cliente a verbalizar o valor de resolver, ex: "seria útil ter liquidez e mais rendimento?").
+
+A lógica do SPIN é fazer o próprio cliente "descobrir" a necessidade, em vez do vendedor simplesmente afirmar que ele precisa de determinado produto.`,
+  exemplo:'Em vez de dizer "você precisa de seguro de vida", o gerente explora a situação familiar, o problema, a implicação e só então apresenta a solução.',
+  dica:'Bancas apresentam diálogos e pedem para identificar a etapa do SPIN em cada pergunta — memorize a ordem e o objetivo de cada letra (S-P-I-N).' },
+
+{ id:'objecoes', materia:'vendas', titulo:'Tratamento de Objeções',
+  resumo:`Objeção não é recusa definitiva — geralmente é pedido de mais informação. A técnica correta é investigar o motivo real com perguntas abertas antes de tentar rebater.
+
+Regra de ouro: nunca contradizer o cliente diretamente (gera resistência) — o ideal é validar o sentimento ("entendo sua preocupação...") e depois apresentar uma nova perspectiva.
+
+Objeções comuns: preço/taxa, desconfiança em investimentos, comparação com concorrência e medo de burocracia — todas seguem a mesma lógica: entender antes de responder.`,
+  exemplo:'Quando o cliente diz "a taxa é mais alta que a do concorrente", o ideal é perguntar o que ele está comparando e mostrar o conjunto de benefícios.',
+  dica:'Pegadinha: alternativas que sugerem "insistir até o cliente ceder" ou "contradizer diretamente" estão erradas — a técnica certa é investigar e validar antes de responder.' },
+
+{ id:'fechamento-posvenda', materia:'vendas', titulo:'Fechamento e Pós-venda',
+  resumo:`O fechamento alternativo oferece duas opções já positivas, em vez de pergunta binária ("fechar ou não"), ex: "prefere aporte de R$200 ou R$300?" — direciona para "qual opção", não "se vai fechar".
+
+O pós-venda é onde se constrói a fidelização: contato de acompanhamento e verificação de satisfação reduzem cancelamento e aumentam confiança no relacionamento de longo prazo.
+
+Dado clássico de gestão comercial: conquistar um cliente novo custa, em média, cerca de 5 vezes mais do que manter e fidelizar um cliente já existente.`,
+  exemplo:'Após vender um seguro, o gerente liga em 30 dias para verificar dúvidas, reforçando o relacionamento e evitando cancelamento por falta de entendimento.',
+  dica:'Bancas cobram tanto o fechamento alternativo (oferecer escolhas) quanto o dado "fidelizar custa menos que adquirir" (proporção de 5x é a mais citada).' },
+
+{ id:'crm-relacionamento', materia:'vendas', titulo:'Marketing de Relacionamento e CRM',
+  resumo:`CRM é a estratégia/sistema usado para registrar o histórico de interações com cada cliente, permitindo atendimento personalizado e identificação de oportunidades (cross-sell, up-sell).
+
+NPS mede satisfação e lealdade pela pergunta "de 0 a 10, recomendaria este banco a um amigo?". Classificação: promotores (9-10), neutros (7-8), detratores (0-6).
+
+O NPS final é calculado por: % de promotores menos % de detratores (neutros não entram na conta), variando de -100 a +100.`,
+  exemplo:'Um banco com muitas notas 9 e 10 tem NPS alto, o que costuma se traduzir em mais indicações espontâneas de clientes.',
+  dica:'Memorize a faixa exata: 0-6 detratores, 7-8 neutros, 9-10 promotores. E a fórmula: % promotores − % detratores, sem contar os neutros.' },
+
+{ id:'etica-compliance', materia:'vendas', titulo:'Ética em Vendas e Compliance',
+  resumo:`Venda casada é condicionar a venda de um produto à aquisição obrigatória de outro (ex: só liberar empréstimo se comprar um seguro específico) — é ilegal, vedada pelo CDC (art. 39, I) e por normas do Bacen.
+
+Suitability é obrigatório nas recomendações de investimento: a instituição deve verificar perfil de risco, objetivos e conhecimento financeiro antes de indicar qualquer produto.
+
+Compliance bancário garante que as práticas comerciais sigam a legislação e normas regulatórias, incluindo transparência, proibição de venda casada, sigilo bancário e prevenção a conflitos de interesse.`,
+  exemplo:'Um gerente que condiciona a aprovação de um financiamento imobiliário à compra obrigatória de um seguro específico comete venda casada.',
+  dica:'Bancas apresentam "oferta condicionada" disfarçada de pacote promocional — a resposta correta quase sempre identifica venda casada como prática ilegal.' },
+
+// ═══ ATUALIDADES DO MERCADO FINANCEIRO (6) ═══
+{ id:'selic-copom', materia:'atualidades', titulo:'Política Monetária e Taxa Selic',
+  resumo:`A Selic é a taxa básica de juros, definida pelo Copom como meta para operações overnight lastreadas em títulos públicos — referência para praticamente todas as taxas de juros do país.
+
+O Copom se reúne em ciclos regulares, totalizando 8 reuniões por ano, com intervalo de aproximadamente 45 dias entre elas, decidindo manter, subir ou reduzir a meta com base em projeções de inflação e atividade econômica.
+
+Inflação alta ou risco de alta leva o Copom a subir a Selic (juros mais altos desestimulam consumo e crédito); inflação controlada permite reduzir a Selic para estimular a economia.`,
+  exemplo:'Quando o Copom eleva a Selic, bancos aumentam juros de empréstimos quase imediatamente, e títulos pós-fixados (Tesouro Selic, CDB indexado ao CDI) rendem mais.',
+  dica:'Pegadinha: trocar o número de reuniões anuais (são 8, não 12 ou 6) ou confundir a Selic "meta" (Copom) com a Selic "over" (praticada no mercado, em torno da meta).' },
+
+{ id:'ipca-inflacao', materia:'atualidades', titulo:'Inflação, IPCA e Impactos no Crédito',
+  resumo:`O IPCA é o índice oficial de inflação, calculado mensalmente pelo IBGE — referência usada pelo Bacen para perseguir a meta de inflação definida pelo CMN.
+
+O IGP-M é calculado pela FGV, com maior peso de preços no atacado e mais sensibilidade ao câmbio — por isso mais volátil, usado principalmente em contratos de aluguel.
+
+Inflação alta leva o Bacen a subir a Selic, encarecendo o crédito; além disso, erode o poder de compra dos salários, aumentando o risco de inadimplência em financiamentos já contratados.`,
+  exemplo:'Um aumento expressivo do IPCA leva o Copom a elevar a Selic, encarecendo imediatamente novos financiamentos imobiliários e de veículos.',
+  dica:'Pegadinha recorrente: trocar o órgão de cada índice — IPCA é do IBGE (meta de inflação); IGP-M é da FGV (mais usado em aluguéis).' },
+
+{ id:'fintechs', materia:'atualidades', titulo:'Fintechs e Transformação Digital',
+  resumo:`Fintechs usam tecnologia para oferecer serviços financeiros mais ágeis e digitais. A SCD (Sociedade de Crédito Direto) concede crédito com capital próprio, sem captar recursos do público.
+
+A SEP (Sociedade de Empréstimo entre Pessoas) atua como plataforma de intermediação P2P, conectando investidores diretamente a tomadores de crédito, sem usar capital próprio.
+
+Essas categorias foram criadas pelo Bacen para permitir que fintechs de crédito operassem regulamentadas sem precisar se tornar um banco completo, trazendo mais concorrência e taxas mais competitivas.`,
+  exemplo:'Uma fintech SCD empresta dinheiro próprio direto pelo app; uma fintech SEP só conecta investidores PF a tomadores de crédito, sem capital próprio na operação.',
+  dica:'Pegadinha: trocar SCD por SEP nas definições. Lembre: SCD = crédito com capital PRÓPRIO (Direto); SEP = intermediação ENTRE pessoas (P2P).' },
+
+{ id:'criptomoedas', materia:'atualidades', titulo:'Criptomoedas e Ativos Digitais',
+  resumo:`Criptomoedas (Bitcoin, Ethereum) são ativos digitais descentralizados, baseados em blockchain, sem emissor central — valor determinado puramente por oferta e demanda, sem garantia de governo ou banco central.
+
+O Drex é o projeto de moeda digital do Banco Central (CBDC), o oposto conceitual: moeda digital centralizada, emitida e garantida pelo próprio Bacen, com objetivo de modernizar o sistema financeiro mantendo supervisão estatal.
+
+Não confunda os dois: criptomoeda é descentralizada e sem garantia estatal (alta volatilidade); CBDC/Drex é centralizada, emitida pelo Estado, equivalente digital do real.`,
+  exemplo:'O valor do Bitcoin pode oscilar fortemente sem intervenção possível; o Drex terá valor sempre equivalente ao real, por ser garantido pelo Bacen.',
+  dica:'Pegadinha certeira: descrever o Drex como "uma criptomoeda brasileira" — errado, é uma CBDC centralizada, conceito oposto ao de criptomoeda descentralizada.' },
+
+{ id:'esg', materia:'atualidades', titulo:'ESG no Setor Bancário',
+  resumo:`ESG (Environmental, Social and Governance) avalia o impacto e responsabilidade das empresas além do resultado financeiro: sustentabilidade ambiental, impacto social e governança corporativa.
+
+O Bacen exige que todas as instituições financeiras autorizadas mantenham uma PRSA (Política de Responsabilidade Socioambiental), aprovada pela alta administração, com diretrizes sobre riscos socioambientais em crédito e investimento.
+
+A PRSA é obrigatória para TODAS as instituições autorizadas pelo Bacen, independentemente do porte — aplicada de forma proporcional à complexidade das operações, mas sem isenção.`,
+  exemplo:'Um banco com PRSA pode negar ou condicionar financiamentos a empreendimentos que descumpram normas ambientais.',
+  dica:'Pegadinha: dizer que a PRSA é "obrigatória só para bancos grandes" — errado, é obrigatória para todas as instituições autorizadas pelo Bacen, com proporcionalidade.' },
+
+{ id:'regulacoes-bacen', materia:'atualidades', titulo:'Regulações Recentes do Bacen',
+  resumo:`Em 2024, entrou em vigor regulação do Bacen/CMN sobre o rotativo do cartão de crédito: teto de juros equivalente a 100% do valor da dívida original, evitando o efeito "bola de neve" de dívidas que dobravam/triplicavam em poucos meses.
+
+Após período de tolerância inicial (um ciclo de fatura), o cliente que permanece no rotativo deve ser migrado para linha de crédito mais barata, como o parcelamento da fatura.
+
+Essa regulação acompanha uma tendência mais ampla de proteção ao consumidor de crédito, junto com Cadastro Positivo, Open Finance e regras mais rígidas de transparência no CET.`,
+  exemplo:'Um cliente que deixa R$1.000 no rotativo não pode acumular encargos que superem R$2.000 (100% sobre o original) — antes da regra, não havia esse limite.',
+  dica:'Pegadinha certeira: trocar o percentual do teto (100% do valor da dívida) ou confundir essa regra do rotativo do cartão com outras modalidades de crédito.' },
+];
+
+// ───────────────────────────────────────────
+// BANCO DE 50 QUESTÕES
+// ───────────────────────────────────────────
+const QUESTIONS = [
+// ═══ CONHECIMENTOS BANCÁRIOS (20) ═══
+{id:'kb01', materia:'bancario', topico:'sfn', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Sobre a estrutura do Sistema Financeiro Nacional (SFN), assinale a alternativa correta.',
+ alternativas:['O Conselho Monetário Nacional (CMN) é responsável por fiscalizar diretamente as instituições financeiras.','O Banco Central do Brasil (Bacen) normatiza o SFN, enquanto o CMN apenas executa suas diretrizes.','A Comissão de Valores Mobiliários (CVM) fiscaliza o mercado de seguros e capitalização.','O CMN é o órgão normativo máximo do SFN, e o Bacen é responsável por fiscalizar as instituições financeiras.','A Susep fiscaliza os fundos de pensão (entidades de previdência complementar fechada).'],
+ correta:3, comentario:'O CMN normatiza, não fiscaliza diretamente (elimina A). É o CMN quem normatiza, não o Bacen — a alternativa B inverte os papéis. CVM fiscaliza mercado de capitais, não seguros, que é atribuição da Susep (elimina C). Previc, não Susep, fiscaliza fundos de pensão (elimina E). A pegadinha clássica da Cesgranrio é justamente inverter quem normatiza e quem fiscaliza.'},
+{id:'kb02', materia:'bancario', topico:'sfn', banca:'CEF', ano:2023, dificuldade:'facil',
+ enunciado:'É correto afirmar que, no âmbito do Sistema Financeiro Nacional, o órgão responsável por autorizar e fiscalizar o funcionamento das instituições financeiras bancárias é:',
+ alternativas:['CVM','Susep','Banco Central do Brasil','Previc','Conselho Monetário Nacional'],
+ correta:2, comentario:'O Bacen autoriza e fiscaliza o funcionamento das instituições bancárias. CVM cuida do mercado de capitais, Susep de seguros, Previc de fundos de pensão fechados, e o CMN apenas normatiza, sem poder fiscalizador direto — pegadinha recorrente da FCC é colocar o CMN como "fiscalizador".'},
+{id:'kb03', materia:'bancario', topico:'cmn-bacen', banca:'BB', ano:2024, dificuldade:'dificil',
+ enunciado:'Em relação às atribuições do Banco Central do Brasil, é correto afirmar que:',
+ alternativas:['o Bacen pode financiar diretamente o Tesouro Nacional em situações excepcionais de crise fiscal.','desde a Lei de Responsabilidade Fiscal, o Bacen está proibido de financiar o Tesouro Nacional via compra direta de títulos na emissão primária.','o Bacen é subordinado hierarquicamente ao CMN e não possui autonomia para executar a política monetária.','compete ao Bacen, e não ao Copom, definir a meta da taxa Selic.','o Bacen pode emitir moeda sem qualquer limite, desde que autorizado pelo Ministério da Fazenda.'],
+ correta:1, comentario:'Desde a LRF (2000) o Bacen não pode financiar o Tesouro, nem em crises (elimina A, a pegadinha mais comum: criar uma "exceção" que não existe). O Copom, colegiado interno do próprio Bacen, define a Selic (elimina D, que separa Bacen e Copom como entidades diferentes).'},
+{id:'kb04', materia:'bancario', topico:'cmn-bacen', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'O Conselho Monetário Nacional (CMN) é composto por:',
+ alternativas:['Presidente do Bacen, Presidente da CVM e Ministro da Fazenda.','Ministro da Fazenda, Ministro do Planejamento e Presidente do Banco Central.','Apenas o Ministro da Fazenda e o Presidente do Banco Central.','Presidente da República, Ministro da Fazenda e Presidente do Bacen.','Diretores de todos os bancos múltiplos autorizados a funcionar no país.'],
+ correta:1, comentario:'O CMN é formado pelo Ministro da Fazenda (presidente do conselho), Ministro do Planejamento e Orçamento e presidente do Bacen. Pegadinha: trocar um dos três membros por CVM ou outro órgão que não compõe o CMN.'},
+{id:'kb05', materia:'bancario', topico:'tipos-bancos', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'O tipo de instituição bancária que NÃO pode captar depósitos à vista nem manter contas correntes movimentáveis por cheque é o banco:',
+ alternativas:['comercial','múltiplo com carteira comercial','de investimento','público federal','cooperativo de crédito'],
+ correta:2, comentario:'Banco de investimento não capta depósito à vista nem mantém conta corrente — atua em operações de médio/longo prazo como underwriting e fusões e aquisições. Pegadinha: confundir com banco múltiplo, que pode ter carteira comercial dentro da mesma instituição.'},
+{id:'kb06', materia:'bancario', topico:'tipos-bancos', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Um banco que reúne, em um único CNPJ, carteiras comercial e de investimento, sendo a contabilidade segregada por carteira, é classificado como banco:',
+ alternativas:['de desenvolvimento','de investimento puro','múltiplo','cooperativo','comercial puro'],
+ correta:2, comentario:'Banco múltiplo reúne duas ou mais carteiras (sendo uma obrigatoriamente comercial ou de investimento) em um único CNPJ com contabilidade segregada — é o modelo do BB e da Caixa.'},
+{id:'kb07', materia:'bancario', topico:'op-ativas-passivas', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Assinale a alternativa que apresenta corretamente uma operação PASSIVA de um banco comercial:',
+ alternativas:['Empréstimo pessoal concedido a um cliente.','Cheque especial utilizado pelo correntista.','Emissão de um CDB para captação de recursos.','Financiamento de veículo.','Desconto de duplicatas.'],
+ correta:2, comentario:'CDB é captação de recursos — o banco assume uma dívida com o investidor (operação passiva). As demais (empréstimo, cheque especial, financiamento, desconto de duplicatas) são operações ativas, em que o banco concede crédito e se torna credor.'},
+{id:'kb08', materia:'bancario', topico:'op-ativas-passivas', banca:'CEF', ano:2023, dificuldade:'facil',
+ enunciado:'TED, PIX e cobrança bancária são exemplos de operações bancárias classificadas como:',
+ alternativas:['ativas','passivas','acessórias (de serviços)','de tesouraria','de câmbio'],
+ correta:2, comentario:'Essas operações não envolvem captação nem concessão de crédito, mas prestação de serviços remunerados por tarifa — por isso são chamadas de operações acessórias ou de serviços.'},
+{id:'kb09', materia:'bancario', topico:'produtos-bancarios', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Sobre o Fundo Garantidor de Créditos (FGC), é correto afirmar que:',
+ alternativas:['garante investimentos em ações negociadas na B3.','garante até R$ 250.000 por CPF/CNPJ e por instituição (conglomerado), incluindo CDB, RDB, LCI e LCA.','garante valores ilimitados em poupança.','não cobre produtos como LCI e LCA, apenas poupança.','é administrado diretamente pelo Banco Central.'],
+ correta:1, comentario:'O FGC garante até R$250.000 por CPF/CNPJ por instituição financeira, abrangendo poupança, CDB, RDB, LCI, LCA, entre outros — não cobre ações ou fundos de investimento, e não é administrado pelo Bacen, e sim por entidade privada sem fins lucrativos.'},
+{id:'kb10', materia:'bancario', topico:'produtos-bancarios', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'A principal diferença entre CDB e RDB está no fato de que:',
+ alternativas:['o RDB pode ser negociado e transferido a terceiros antes do vencimento, e o CDB não.','o CDB pode ser negociado e transferido a terceiros antes do vencimento, e o RDB não.','apenas o RDB conta com garantia do FGC.','o CDB é exclusivo para pessoas jurídicas.','ambos não podem ser resgatados antes do vencimento, em nenhuma hipótese.'],
+ correta:1, comentario:'O CDB é negociável e transferível; o RDB não pode ser negociado/transferido a terceiros antes do vencimento. Ambos contam com garantia do FGC dentro do limite de R$250.000 — a pegadinha troca qual dos dois é negociável.'},
+{id:'kb11', materia:'bancario', topico:'credito-financiamento', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'O crédito consignado costuma apresentar taxas de juros menores que o crédito pessoal comum porque:',
+ alternativas:['é exclusivo para servidores públicos.','tem prazo máximo de 12 meses.','a parcela é descontada diretamente da folha de pagamento ou benefício, reduzindo o risco de inadimplência.','não é fiscalizado pelo Bacen.','é sempre pós-fixado pela Selic.'],
+ correta:2, comentario:'O desconto direto em folha/benefício reduz significativamente o risco de inadimplência para a instituição, permitindo taxas menores. O consignado está disponível também a aposentados/pensionistas do INSS e trabalhadores CLT, não só a servidores públicos — pegadinha da alternativa A.'},
+{id:'kb12', materia:'bancario', topico:'cambio', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'A taxa PTAX, divulgada diariamente pelo Banco Central, é:',
+ alternativas:['a taxa fixa de câmbio definida pelo governo para todas as operações bancárias.','a taxa de câmbio média calculada com base nas operações interbancárias de dólar, usada como referência oficial.','a taxa cobrada pelas casas de câmbio ao cliente final, sem spread.','exclusiva para operações de exportação.','reajustada apenas uma vez por mês.'],
+ correta:1, comentario:'A PTAX é a taxa média das operações interbancárias de dólar, divulgada pelo Bacen como referência oficial — não é a taxa final cobrada ao cliente, que inclui spread da instituição (pegadinha da alternativa C).'},
+{id:'kb13', materia:'bancario', topico:'meios-pagamento', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'Em relação ao PIX, é correto afirmar que:',
+ alternativas:['é gratuito para pessoas físicas e jurídicas, sem exceção.','funciona apenas em horário comercial bancário.','é gratuito para pessoas físicas, podendo haver cobrança de tarifa para pessoas jurídicas.','substituiu completamente o boleto bancário, que foi extinto.','tem valor mínimo de transação de R$3.000.'],
+ correta:2, comentario:'A gratuidade garantida pela regulação do Bacen vale apenas para pessoas físicas; instituições podem cobrar tarifa de pessoas jurídicas. O PIX funciona 24h/7 dias, e o boleto continua em uso normalmente — eliminando as demais alternativas.'},
+{id:'kb14', materia:'bancario', topico:'meios-pagamento', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Quanto às diferenças entre TED e DOC, é correto afirmar que:',
+ alternativas:['o DOC tem liquidação mais rápida que a TED.','a TED é liquidada no mesmo dia dentro do horário bancário, enquanto o DOC, hoje em desuso, era compensado em D+1.','ambos foram extintos pelo Bacen em 2020.','o DOC não tem limite de valor, e a TED sim.','a TED só pode ser feita entre contas do mesmo banco.'],
+ correta:1, comentario:'A TED tem liquidação no mesmo dia útil dentro do horário bancário; o DOC, hoje praticamente em desuso (substituído pelo PIX), tinha compensação em D+1.'},
+{id:'kb15', materia:'bancario', topico:'open-finance', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Sobre o Open Finance no Brasil, é correto afirmar que:',
+ alternativas:['o consentimento do cliente para compartilhamento de dados é permanente e irrevogável.','o consentimento tem validade de até 12 meses e pode ser revogado a qualquer momento pelo cliente.','é regulado exclusivamente pela CVM, sem participação do Bacen.','só é aplicável a dados de conta corrente, não abrangendo investimentos.','é obrigatório que o cliente compartilhe todos os seus dados com qualquer instituição que solicitar.'],
+ correta:1, comentario:'O consentimento tem prazo máximo de 12 meses, revogável a qualquer momento pelo próprio cliente, que decide o que, com quem e por quanto tempo compartilhar seus dados.'},
+{id:'kb16', materia:'bancario', topico:'lavagem-dinheiro', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'De acordo com as normas de prevenção à lavagem de dinheiro, operações em espécie iguais ou superiores a determinado valor devem ser comunicadas ao COAF independentemente de parecerem suspeitas. Esse valor é:',
+ alternativas:['R$ 2.000','R$ 5.000','R$ 10.000','R$ 50.000','R$ 100.000'],
+ correta:2, comentario:'Operações em espécie a partir de R$10.000 (ou equivalente em moeda estrangeira) geram comunicação objetiva e automática ao COAF, independentemente de qualquer suspeita adicional.'},
+{id:'kb17', materia:'bancario', topico:'lavagem-dinheiro', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'O COAF (Conselho de Controle de Atividades Financeiras), atualmente vinculado ao Banco Central, tem como principal função:',
+ alternativas:['conceder empréstimos subsidiados a instituições financeiras em dificuldade.','receber, analisar e disseminar informações sobre operações financeiras suspeitas de lavagem de dinheiro.','fiscalizar exclusivamente operações de câmbio.','definir a taxa Selic.','autorizar a abertura de novos bancos no país.'],
+ correta:1, comentario:'O COAF é o órgão responsável por receber, analisar e disseminar informações sobre operações suspeitas comunicadas pelas instituições financeiras, no âmbito da prevenção à lavagem de dinheiro.'},
+{id:'kb18', materia:'bancario', topico:'basileia-riscos', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'O risco de uma instituição financeira não conseguir honrar suas obrigações de curto prazo por falta de caixa disponível, ainda que seja solvente no longo prazo, é classificado como risco de:',
+ alternativas:['crédito','mercado','operacional','liquidez','câmbio'],
+ correta:3, comentario:'Risco de liquidez é justamente a incapacidade de honrar obrigações de curto prazo por falta de caixa, mesmo que a instituição seja solvente (tenha patrimônio suficiente) no longo prazo — não deve ser confundido com risco de crédito (inadimplência de terceiros).'},
+{id:'kb19', materia:'bancario', topico:'seguros-previdencia', banca:'BB', ano:2024, dificuldade:'dificil',
+ enunciado:'Um cliente que faz declaração simplificada do Imposto de Renda e busca um plano de previdência complementar para acumular patrimônio no longo prazo deve, em princípio, ser orientado a considerar o:',
+ alternativas:['PGBL, pois permite deduzir as contribuições do IR.','VGBL, pois não há benefício de dedução para quem faz declaração simplificada, e o IR no resgate incide só sobre os rendimentos.','PGBL, pois o IR no resgate incide apenas sobre os rendimentos.','VGBL, pois permite deduzir até 12% da renda bruta anual.','Tesouro Direto, pois é o único produto isento de IR.'],
+ correta:1, comentario:'PGBL só compensa para quem usa declaração completa (pode abater até 12% da renda bruta). Quem faz declaração simplificada não tem esse benefício, então o VGBL é mais indicado, pois no resgate o IR incide só sobre os rendimentos, não sobre o valor total aportado.'},
+{id:'kb20', materia:'bancario', topico:'seguros-previdencia', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Na tributação dos planos PGBL e VGBL, a tabela regressiva de Imposto de Renda é mais vantajosa para investidores que:',
+ alternativas:['pretendem resgatar o valor em poucos meses.','pretendem manter o investimento por muitos anos, pois a alíquota cai com o tempo, podendo chegar a 10%.','têm renda isenta de IR.','optam pela tabela progressiva simultaneamente.','fazem aportes mensais inferiores a R$100.'],
+ correta:1, comentario:'Na tabela regressiva, a alíquota de IR diminui conforme o tempo de permanência do investimento aumenta, variando de 35% (curto prazo) a 10% (mais de 10 anos) — por isso é mais vantajosa para quem pensa em longo prazo.'},
+
+// ═══ VENDAS E NEGOCIAÇÃO (15) ═══
+{id:'vd01', materia:'vendas', topico:'fund-vendas', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'A venda consultiva no setor bancário se caracteriza por:',
+ alternativas:['oferecer o produto de maior rentabilidade para o banco, independentemente do perfil do cliente.','investigar as necessidades reais do cliente antes de recomendar qualquer produto.','fechar a venda o mais rápido possível, sem etapas de diagnóstico.','ser aplicada apenas a clientes de alta renda.','dispensar a análise de suitability.'],
+ correta:1, comentario:'A venda consultiva prioriza investigar as necessidades reais do cliente antes de qualquer oferta, atuando como um consultor financeiro — é o modelo recomendado e mais cobrado nas provas atuais.'},
+{id:'vd02', materia:'vendas', topico:'fund-vendas', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'A venda por impulso (transacional), quando comparada à venda consultiva, tende a:',
+ alternativas:['gerar maior fidelização de clientes no longo prazo.','reduzir reclamações e cancelamentos de produtos.','gerar mais insatisfação e cancelamentos, por não investigar a real necessidade do cliente.','ser a prática recomendada pelos bancos públicos atualmente.','eliminar o risco de inadequação de produto (suitability).'],
+ correta:2, comentario:'A venda por impulso, ao não investigar a necessidade real do cliente, tende a gerar insatisfação e cancelamentos — por isso vem sendo cada vez mais desencorajada em favor da venda consultiva.'},
+{id:'vd03', materia:'vendas', topico:'perfil-clientes', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'O segmento de relacionamento do Banco do Brasil voltado a clientes de alta renda, com gerente dedicado e benefícios exclusivos, é denominado:',
+ alternativas:['BB Giro','BB Estilo','BB Popular','BB Simples','BB Conta Fácil'],
+ correta:1, comentario:'O BB Estilo é a linha de relacionamento do Banco do Brasil para clientes de alta renda/investimentos, com atendimento dedicado — equivalente, na Caixa, ao Caixa Personalité.'},
+{id:'vd04', materia:'vendas', topico:'perfil-clientes', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'Um cliente identificado, pelo questionário de Análise de Perfil do Investidor (API), como conservador deve receber recomendações de produtos que:',
+ alternativas:['priorizem alta rentabilidade, mesmo com volatilidade elevada.','priorizem segurança e baixa exposição a perdas.','sejam exclusivamente fundos de ações internacionais.','ignorem o resultado do questionário, priorizando a meta comercial do gerente.','sejam sempre de longuíssimo prazo, sem considerar liquidez.'],
+ correta:1, comentario:'O perfil conservador prioriza segurança e baixa tolerância a perdas — recomendar produtos de alta volatilidade a esse perfil viola o princípio de suitability, exigido pela regulação.'},
+{id:'vd05', materia:'vendas', topico:'abordagem', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'A técnica de construir uma conexão de confiança e empatia com o cliente no início do atendimento, antes de apresentar qualquer produto, é conhecida como:',
+ alternativas:['cross-sell','rapport','spin selling','follow-up','suitability'],
+ correta:1, comentario:'Rapport é a técnica de gerar conexão de confiança e empatia genuína com o cliente, normalmente através de escuta atenta e linguagem corporal, antes de qualquer oferta de produto.'},
+{id:'vd06', materia:'vendas', topico:'abordagem', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Em um atendimento bancário consultivo, a sequência lógica recomendada é:',
+ alternativas:['apresentação do produto → rapport → fechamento.','rapport → escuta ativa/diagnóstico → apresentação de solução.','fechamento → escuta ativa → rapport.','apresentação do produto → fechamento → diagnóstico.','diagnóstico → fechamento → rapport.'],
+ correta:1, comentario:'A sequência consultiva correta é: criar conexão (rapport) → investigar necessidades (escuta ativa/diagnóstico) → só então apresentar a solução personalizada. Pular etapas é um erro comum cobrado em prova.'},
+{id:'vd07', materia:'vendas', topico:'identificacao-necessidades', banca:'BB', ano:2024, dificuldade:'dificil',
+ enunciado:'Na técnica SPIN Selling, a pergunta "e se você precisasse de um valor alto de repente, sem nenhuma reserva, o que aconteceria?" se classifica como uma pergunta de:',
+ alternativas:['Situação','Problema','Implicação','Necessidade de solução','Fechamento'],
+ correta:2, comentario:'Perguntas de Implicação ampliam a percepção do cliente sobre as consequências do problema não resolvido — são as que mais geram urgência genuína para a decisão.'},
+{id:'vd08', materia:'vendas', topico:'identificacao-necessidades', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'No SPIN Selling, a sigla representa, respectivamente, as etapas:',
+ alternativas:['Situação, Problema, Implicação, Necessidade de solução.','Solução, Problema, Investigação, Necessidade.','Situação, Produto, Implicação, Negociação.','Spin, Pitch, Interesse, Negociação.','Situação, Persuasão, Implicação, Necessidade.'],
+ correta:0, comentario:'SPIN é o acrônimo de Situação, Problema, Implicação e Necessidade de solução — quatro tipos de perguntas sequenciais que conduzem o cliente a verbalizar sua própria necessidade.'},
+{id:'vd09', materia:'vendas', topico:'objecoes', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Diante da objeção "a taxa desse banco está muito alta", a conduta mais adequada do gerente é:',
+ alternativas:['contradizer o cliente imediatamente, afirmando que ele está enganado.','ignorar o comentário e seguir para o fechamento.','investigar o que exatamente o cliente está comparando e apresentar o conjunto de benefícios da oferta.','oferecer um desconto sem entender o motivo da objeção.','encerrar o atendimento, já que a objeção indica desinteresse definitivo.'],
+ correta:2, comentario:'A técnica correta é investigar o motivo real da objeção antes de responder, sem contradizer o cliente diretamente, e então apresentar argumentos/benefícios relevantes à comparação que ele está fazendo.'},
+{id:'vd10', materia:'vendas', topico:'objecoes', banca:'CEF', ano:2023, dificuldade:'facil',
+ enunciado:'Uma objeção apresentada pelo cliente durante o atendimento bancário deve ser interpretada, na maioria das vezes, como:',
+ alternativas:['uma recusa definitiva e irreversível.','um pedido de mais informação ou esclarecimento de dúvida.','um sinal de que o atendimento deve ser encerrado.','uma ofensa pessoal ao atendente.','prova de que o cliente não tem perfil para nenhum produto do banco.'],
+ correta:1, comentario:'Na maioria dos casos, a objeção esconde uma dúvida não esclarecida ou pedido de mais informação — não deve ser tratada como recusa definitiva.'},
+{id:'vd11', materia:'vendas', topico:'fechamento-posvenda', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'A técnica de "fechamento alternativo" consiste em:',
+ alternativas:['perguntar diretamente "você quer fechar ou não?".','oferecer ao cliente duas opções dentro do que já foi acordado como positivo, como "prefere começar com R$200 ou R$300 de aporte mensal?".','insistir repetidamente até o cliente concordar.','aplicar descontos sucessivos até o cliente aceitar.','aguardar que o cliente tome a iniciativa de fechar, sem qualquer condução.'],
+ correta:1, comentario:'O fechamento alternativo direciona a decisão do cliente para "qual opção escolher", evitando a pergunta binária que facilita uma resposta negativa.'},
+{id:'vd12', materia:'vendas', topico:'fechamento-posvenda', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'De acordo com a literatura de gestão comercial frequentemente citada em concursos bancários, conquistar um cliente novo custa, em média:',
+ alternativas:['o mesmo que fidelizar um cliente existente.','cerca de 2 vezes mais que fidelizar um cliente existente.','cerca de 5 vezes mais que fidelizar um cliente existente.','cerca de 10 vezes menos que fidelizar um cliente existente.','é sempre mais barato que reter um cliente já existente.'],
+ correta:2, comentario:'O dado mais citado na literatura de vendas e gestão comercial é que adquirir um cliente novo custa, em média, cerca de 5 vezes mais do que fidelizar um cliente já existente.'},
+{id:'vd13', materia:'vendas', topico:'crm-relacionamento', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'No cálculo do NPS (Net Promoter Score), são considerados "detratores" os clientes que atribuem nota:',
+ alternativas:['de 0 a 6','de 7 a 8','de 9 a 10','apenas nota 0','de 5 a 7'],
+ correta:0, comentario:'No NPS, notas de 0 a 6 são detratores, notas 7-8 são neutros, e notas 9-10 são promotores. O NPS final é calculado por %promotores − %detratores.'},
+{id:'vd14', materia:'vendas', topico:'crm-relacionamento', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'Em uma pesquisa de NPS realizada por um banco, 60% dos clientes deram notas 9-10, 25% deram notas 7-8 e 15% deram notas de 0 a 6. O NPS resultante é:',
+ alternativas:['15','35','45','60','85'],
+ correta:2, comentario:'NPS = % promotores − % detratores = 60% − 15% = 45. Os neutros (25%) não entram no cálculo final, apenas na composição dos 100%.'},
+{id:'vd15', materia:'vendas', topico:'etica-compliance', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Um gerente que condiciona a liberação de um financiamento imobiliário à compra obrigatória de um seguro de vida específico do banco está praticando:',
+ alternativas:['cross-sell recomendado pelas boas práticas de suitability.','venda casada, prática ilegal vedada pelo Código de Defesa do Consumidor.','fechamento alternativo.','escuta ativa aplicada corretamente.','política de relacionamento de longo prazo, plenamente lícita.'],
+ correta:1, comentario:'Condicionar a venda de um produto à aquisição obrigatória de outro é venda casada, prática expressamente vedada pelo CDC (art. 39, I) e por normas do Bacen, independentemente de ser apresentada como "vantagem" ao cliente.'},
+
+// ═══ ATUALIDADES DO MERCADO FINANCEIRO (15) ═══
+{id:'at01', materia:'atualidades', topico:'selic-copom', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'O Comitê de Política Monetária (Copom) do Banco Central se reúne, ao longo do ano, em:',
+ alternativas:['4 reuniões','6 reuniões','8 reuniões','12 reuniões','24 reuniões'],
+ correta:2, comentario:'O Copom realiza 8 reuniões ordinárias por ano, com intervalo de aproximadamente 45 dias entre elas, para decidir a meta da taxa Selic.'},
+{id:'at02', materia:'atualidades', topico:'selic-copom', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Quando a inflação está em trajetória de alta e ameaça superar a meta estabelecida, a reação esperada do Copom é:',
+ alternativas:['reduzir a taxa Selic, para estimular o consumo.','elevar a taxa Selic, para desestimular o consumo e conter a inflação.','manter a Selic inalterada por determinação do CMN.','eliminar a meta de inflação.','intervir diretamente no mercado de câmbio, sem alterar juros.'],
+ correta:1, comentario:'Para conter a inflação em alta, o Copom tende a elevar a Selic, encarecendo o crédito e desestimulando o consumo, reduzindo a pressão sobre os preços.'},
+{id:'at03', materia:'atualidades', topico:'selic-copom', banca:'BB', ano:2024, dificuldade:'dificil',
+ enunciado:'A taxa Selic "meta", definida pelo Copom, se diferencia da Selic "over" porque:',
+ alternativas:['são exatamente a mesma taxa, sem qualquer diferença conceitual.','a Selic over é a taxa efetivamente praticada no mercado interbancário, que gira em torno da meta definida pelo Copom.','a Selic meta é divulgada pela FGV, e a Selic over pelo IBGE.','a Selic over é fixada pelo CMN, e a Selic meta pelo Bacen.','a Selic meta só existe para operações de câmbio.'],
+ correta:1, comentario:'A Selic meta é o objetivo definido pelo Copom; a Selic over é a taxa que efetivamente se observa nas operações interbancárias diárias, gravitando em torno dessa meta.'},
+{id:'at04', materia:'atualidades', topico:'ipca-inflacao', banca:'CEF', ano:2023, dificuldade:'facil',
+ enunciado:'O índice oficial de inflação do Brasil, usado como referência para a meta de inflação perseguida pelo Banco Central, é calculado por qual instituição?',
+ alternativas:['FGV','IBGE','Bacen','Tesouro Nacional','CVM'],
+ correta:1, comentario:'O IPCA, índice oficial de inflação, é calculado mensalmente pelo IBGE e usado como referência pelo Bacen para perseguir a meta de inflação definida pelo CMN.'},
+{id:'at05', materia:'atualidades', topico:'ipca-inflacao', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'O IGP-M, frequentemente usado em contratos de aluguel, é calculado por:',
+ alternativas:['IBGE','FGV','Banco Central','Tesouro Nacional','Receita Federal'],
+ correta:1, comentario:'O IGP-M é calculado pela FGV, com metodologia diferente do IPCA (mais peso de preços no atacado e maior sensibilidade ao câmbio), por isso mais volátil e usado principalmente em aluguéis.'},
+{id:'at06', materia:'atualidades', topico:'ipca-inflacao', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'Em um cenário de elevação expressiva do IPCA, é correto esperar que:',
+ alternativas:['o Bacen reduza a Selic para estimular o consumo.','o Copom tenda a elevar a Selic, encarecendo novos financiamentos.','o IGP-M passe a ser calculado pelo Bacen.','o CMN suspenda a meta de inflação automaticamente.','os bancos reduzam as taxas de empréstimo para compensar a inflação.'],
+ correta:1, comentario:'A elevação do IPCA tende a levar o Copom a subir a Selic para conter a inflação, o que encarece imediatamente novos financiamentos e empréstimos.'},
+{id:'at07', materia:'atualidades', topico:'fintechs', banca:'BB', ano:2024, dificuldade:'dificil',
+ enunciado:'Uma fintech autorizada a conceder crédito utilizando exclusivamente capital próprio, sem captar recursos de terceiros, é classificada pelo Bacen como:',
+ alternativas:['Sociedade de Empréstimo entre Pessoas (SEP)','Sociedade de Crédito Direto (SCD)','Banco Múltiplo','Banco de Investimento','Instituição de Pagamento'],
+ correta:1, comentario:'A SCD (Sociedade de Crédito Direto) concede crédito usando capital próprio, sem captar recursos do público — diferente da SEP, que apenas intermedeia empréstimos entre pessoas (P2P).'},
+{id:'at08', materia:'atualidades', topico:'fintechs', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'A plataforma fintech que atua intermediando empréstimos do tipo peer-to-peer (P2P), conectando diretamente investidores e tomadores de crédito, é classificada como:',
+ alternativas:['SCD','SEP','Banco Comercial','Banco de Desenvolvimento','Instituição de Pagamento'],
+ correta:1, comentario:'A SEP (Sociedade de Empréstimo entre Pessoas) atua como intermediadora P2P, conectando quem quer investir/emprestar a quem quer tomar crédito, sem usar capital próprio na operação.'},
+{id:'at09', materia:'atualidades', topico:'criptomoedas', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'O Drex, projeto de moeda digital do Banco Central do Brasil, se diferencia das criptomoedas tradicionais porque:',
+ alternativas:['é descentralizado, como o Bitcoin.','é centralizado, emitido e garantido pelo próprio Banco Central.','não possui qualquer relação com o real.','é negociado exclusivamente em exchanges privadas.','tem seu valor definido livremente pelo mercado, como o Bitcoin.'],
+ correta:1, comentario:'O Drex é uma CBDC (moeda digital de banco central), portanto centralizada, emitida e garantida pelo Bacen — o oposto conceitual de uma criptomoeda descentralizada como o Bitcoin.'},
+{id:'at10', materia:'atualidades', topico:'criptomoedas', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'Uma característica fundamental das criptomoedas descentralizadas, como o Bitcoin, é:',
+ alternativas:['terem seu valor garantido por um banco central.','não possuírem emissor central, com valor determinado por oferta e demanda no mercado.','serem reguladas e emitidas exclusivamente pelo Bacen.','terem paridade fixa e garantida com o dólar.','serem equivalentes a uma CBDC.'],
+ correta:1, comentario:'Criptomoedas descentralizadas não têm emissor central nem garantia estatal — seu valor é determinado puramente pela oferta e demanda do mercado, ao contrário de uma CBDC como o Drex.'},
+{id:'at11', materia:'atualidades', topico:'esg', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'A sigla ESG, no contexto da responsabilidade socioambiental no setor bancário, representa:',
+ alternativas:['Economia, Sociedade e Governo','Environmental, Social and Governance','Estratégia, Solvência e Garantia','Empréstimo, Seguro e Garantia','Eficiência, Sustentabilidade e Gestão'],
+ correta:1, comentario:'ESG significa Environmental, Social and Governance (Ambiental, Social e Governança) — critérios usados para avaliar o impacto e responsabilidade das empresas além do resultado financeiro.'},
+{id:'at12', materia:'atualidades', topico:'esg', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'A Política de Responsabilidade Socioambiental (PRSA), exigida pelo Banco Central, deve ser adotada:',
+ alternativas:['apenas por bancos de grande porte.','apenas por bancos públicos.','por todas as instituições financeiras autorizadas a funcionar pelo Bacen, de forma proporcional ao porte.','apenas por instituições que operam no mercado de capitais.','de forma opcional, a critério de cada instituição.'],
+ correta:2, comentario:'A PRSA é obrigatória para todas as instituições financeiras autorizadas pelo Bacen, independentemente do porte, aplicada de forma proporcional à complexidade das operações — não é opcional nem restrita a grandes bancos.'},
+{id:'at13', materia:'atualidades', topico:'regulacoes-bacen', banca:'BB', ano:2024, dificuldade:'dificil',
+ enunciado:'A regulação do Bacen/CMN sobre o crédito rotativo do cartão de crédito, em vigor desde 2024, estabeleceu um teto de juros equivalente a:',
+ alternativas:['50% do valor da dívida original','100% do valor da dívida original','200% do valor da dívida original','não há teto, apenas recomendação.','30% ao mês, sem relação com a dívida original.'],
+ correta:1, comentario:'A regra de 2024 estabeleceu que os encargos do rotativo do cartão não podem superar 100% do valor da dívida original, evitando o efeito de "bola de neve" que historicamente multiplicava as dívidas em poucos meses.'},
+{id:'at14', materia:'atualidades', topico:'regulacoes-bacen', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Após o período de tolerância inicial no rotativo do cartão de crédito, o cliente que permanece nessa modalidade deve, segundo a regulação vigente, ser:',
+ alternativas:['impedido de usar o cartão por 12 meses.','migrado obrigatoriamente para uma linha de crédito mais barata, como o parcelamento da fatura.','cobrado em dobro na fatura seguinte.','automaticamente inscrito em cadastros de inadimplentes.','isentado de qualquer cobrança de juros.'],
+ correta:1, comentario:'Após o ciclo de tolerância, o cliente que permanece no rotativo deve ser migrado para uma linha de crédito mais barata, como o parcelamento da fatura, medida que busca reduzir o superendividamento das famílias.'},
+{id:'at15', materia:'atualidades', topico:'regulacoes-bacen', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'A principal motivação da regulação do Bacen sobre o teto de juros do rotativo do cartão de crédito foi:',
+ alternativas:['aumentar a receita dos bancos com o rotativo.','reduzir o superendividamento das famílias brasileiras, evitando que dívidas cresçam indefinidamente.','extinguir totalmente o uso do cartão de crédito no país.','padronizar o design dos cartões de crédito.','aumentar o limite de crédito disponível para todos os clientes.'],
+ correta:1, comentario:'A medida busca proteger o consumidor, reduzindo o superendividamento das famílias, ao impedir que a dívida do rotativo cresça indefinidamente sem limite — alinhada a outras iniciativas recentes de proteção ao consumidor de crédito.'},
+];
+
+// ───────────────────────────────────────────
+// SIMULADOS PRONTOS (configs — questões filtradas em runtime)
+// ───────────────────────────────────────────
+const SIMULADOS_PRONTOS = [
+  {id:'bb-2024-misto',     nome:'BB 2024 — Misto',              filtro:{banca:'BB'},          qtd:20},
+  {id:'cef-2023-misto',    nome:'Caixa 2023 — Misto',           filtro:{banca:'CEF'},         qtd:20},
+  {id:'so-bancario',       nome:'Só Conhecimentos Bancários',   filtro:{materia:'bancario'},  qtd:15},
+  {id:'so-vendas',         nome:'Só Vendas e Negociação',       filtro:{materia:'vendas'},    qtd:10},
+  {id:'so-atualidades',    nome:'Só Atualidades',               filtro:{materia:'atualidades'}, qtd:10},
+];
+
+// ───────────────────────────────────────────
+// LOCALSTORAGE HELPERS (prefixo ba_)
+// ───────────────────────────────────────────
+function lsGet(key, def){
+  try{
+    const raw = localStorage.getItem(key);
+    if(raw===null||raw===undefined) return def;
+    return JSON.parse(raw);
+  }catch(e){ return def; }
+}
+function lsSet(key, val){
+  localStorage.setItem(key, JSON.stringify(val));
+}
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// ───────────────────────────────────────────
+// PERFIL LOCAL (fake, sem Supabase)
+// ───────────────────────────────────────────
+function getPerfil(){
+  return lsGet('ba_perfil_local', null);
+}
+function savePerfil(p){
+  lsSet('ba_perfil_local', p);
+}
+
+// ───────────────────────────────────────────
+// TOAST SYSTEM
+// ───────────────────────────────────────────
+function toast(msg, tipo){
+  tipo = tipo || 'success';
+  const area = document.getElementById('toast-area');
+  if(area.children.length >= 3){ area.removeChild(area.firstChild); }
+  const el = document.createElement('div');
+  el.className = 'toast ' + tipo;
+  const icons = {success:'✅', error:'⚠️', info:'ℹ️'};
+  el.innerHTML = '<span>'+(icons[tipo]||'')+'</span><span>'+msg+'</span>';
+  area.appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s, transform .3s'; el.style.opacity='0'; el.style.transform='translateY(-10px)'; setTimeout(()=>el.remove(),300); }, 3000);
+}
+
+// ───────────────────────────────────────────
+// MODAL / SHEET GLOBAL
+// ───────────────────────────────────────────
+function openSheet(titulo, conteudoHTML){
+  document.getElementById('sheet-title').textContent = titulo;
+  document.getElementById('sheet-body').innerHTML = conteudoHTML;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+function closeSheet(){
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+// ───────────────────────────────────────────
+// NAVEGAÇÃO DE ABAS
+// ───────────────────────────────────────────
+let currentTab = 'inicio';
+let iaPendingPrompt = null; // mensagem pré-preenchida ao abrir IA via "Explicar com IA"
+
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  render[tab] && render[tab]();
+}
+
+// objeto de render — implementado mais abaixo por aba
+const render = {
+  inicio: renderInicio,
+  conteudo: function(){ renderConteudo(); },
+  simulados: function(){ renderSimulados(); },
+  ia: function(){ renderIA(); },
+  perfil: function(){ renderPerfil(); },
+};
+
+// ───────────────────────────────────────────
+// ABA 1 — INÍCIO
+// ───────────────────────────────────────────
+function isoOfDate(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function calcStreakDias(respostas){
+  const dias = new Set(respostas.map(function(r){return r.data;}));
+  let streak = 0;
+  let d = new Date();
+  while(dias.has(isoOfDate(d))){ streak++; d.setDate(d.getDate()-1); }
+  return streak;
+}
+function diasParaProva(dataISO){
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const prova = new Date(dataISO+'T00:00:00');
+  return Math.round((prova-hoje)/86400000);
+}
+function getQuestaoDoDia(){
+  const key = 'ba_questao_dia_'+todayISO();
+  let id = localStorage.getItem(key);
+  if(!id){
+    const seed = new Date().getDate();
+    id = QUESTIONS[seed % QUESTIONS.length].id;
+    localStorage.setItem(key, id);
+  }
+  return QUESTIONS.find(function(q){ return q.id===id; }) || QUESTIONS[0];
+}
+function renderQuestaoDoDiaHTML(q, respostaSalva){
+  const letras = ['A','B','C','D','E'];
+  const jaRespondida = !!respostaSalva;
+  const altsHtml = q.alternativas.map(function(alt,i){
+    let cls='q-alt';
+    if(jaRespondida){
+      cls+=' disabled';
+      if(i===q.correta) cls+=' correct';
+      else if(i===respostaSalva.alternativa) cls+=' wrong';
+    }
+    return '<div class="'+cls+'" onclick="'+(jaRespondida?'':'responderQuestaoDoDia('+i+')')+'"><span class="letter">'+letras[i]+'</span><span>'+alt+'</span></div>';
+  }).join('');
+  const comentarioHtml = jaRespondida ? '<div class="q-comment"><b>Comentário</b>'+q.comentario+'</div>' : '';
+  const mat = MATERIAS[q.materia];
+  return '<div class="q-meta"><span class="badge badge-'+mat.cor+'">'+mat.icon+' '+mat.nome+'</span><span class="badge badge-gray">'+q.banca+' '+q.ano+'</span></div>'+
+         '<div class="q-enunciado">'+q.enunciado+'</div>'+altsHtml+comentarioHtml;
+}
+function responderQuestaoDoDia(i){
+  const q = getQuestaoDoDia();
+  const correta = (i===q.correta);
+  const resposta = {questao_id:q.id, materia:q.materia, alternativa:i, correta:correta, data:todayISO()};
+  const respostas = lsGet('ba_respostas', []);
+  respostas.push(resposta);
+  lsSet('ba_respostas', respostas);
+  if(!correta){
+    const erros = lsGet('ba_caderno_erros', []);
+    erros.unshift({questao_id:q.id, materia:q.materia, enunciado:q.enunciado, data:todayISO()});
+    lsSet('ba_caderno_erros', erros.slice(0,50));
+  }
+  toast(correta ? 'Resposta correta! 🎉' : 'Resposta incorreta', correta?'success':'error');
+  renderInicio();
+}
+function abrirSheetDataProva(){
+  openSheet('Data da prova', '<div class="field"><label>Quando é a sua prova?</label><input type="date" id="sheet-data-prova"></div><button class="btn btn-primary btn-block" onclick="salvarDataProva()">Salvar</button>');
+}
+function salvarDataProva(){
+  const val = document.getElementById('sheet-data-prova').value;
+  if(!val){ toast('Selecione uma data','error'); return; }
+  const perfil = getPerfil();
+  perfil.data_prova = val;
+  savePerfil(perfil);
+  closeSheet();
+  toast('Data da prova salva!');
+  renderInicio();
+}
+function renderInicio(){
+  const perfil = getPerfil();
+  const respostas = lsGet('ba_respostas', []);
+  const total = respostas.length;
+  const acertos = respostas.filter(function(r){return r.correta;}).length;
+  const pctAcerto = total ? Math.round(acertos/total*100) : 0;
+  const streakDias = calcStreakDias(respostas);
+  const diaDoMes = new Date().getDate();
+  const frase = FRASES_MOTIVACIONAIS[diaDoMes % FRASES_MOTIVACIONAIS.length];
+
+  const progressoMateria = Object.keys(MATERIAS).map(function(m){
+    const r = respostas.filter(function(x){return x.materia===m;});
+    const t = r.length;
+    const a = r.filter(function(x){return x.correta;}).length;
+    return {materia:m, pct: t ? Math.round(a/t*100) : 0};
+  });
+
+  const diasComResposta = new Set(respostas.map(function(r){return r.data;}));
+  const diasSemana = ['D','S','T','Q','Q','S','S'];
+  let streakHtml='', labelsHtml='';
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const done = diasComResposta.has(isoOfDate(d));
+    streakHtml += '<div class="streak-dot'+(done?' done':'')+'">'+(done?'✓':'')+'</div>';
+    labelsHtml += '<span>'+diasSemana[d.getDay()]+'</span>';
+  }
+
+  const qDia = getQuestaoDoDia();
+  const respostaHoje = respostas.find(function(r){ return r.questao_id===qDia.id && r.data===todayISO(); });
+
+  let countdownHtml;
+  if(perfil && perfil.data_prova){
+    const dias = diasParaProva(perfil.data_prova);
+    countdownHtml = '<div class="card"><div class="card-row"><div><div class="muted">Faltam para a prova</div>'+
+      '<div style="font-size:26px;font-weight:700;">'+(dias>=0?dias+' dias':'A prova já passou')+'</div></div><div style="font-size:32px;">⏳</div></div></div>';
+  } else {
+    countdownHtml = '<div class="card"><p class="muted" style="margin-bottom:10px;">Você ainda não definiu a data da prova.</p>'+
+      '<button class="btn btn-secondary btn-block" onclick="abrirSheetDataProva()">Definir data da prova</button></div>';
+  }
+
+  document.getElementById('page-inicio').innerHTML =
+    '<div class="navbar"><h1>Início</h1></div>'+
+    '<div class="page-pad">'+
+      '<div class="hero"><h2>Bom dia, '+((perfil&&perfil.nome)||'Estudante')+'! 👋</h2><p>'+frase+'</p>'+
+        '<div class="hero-stats">'+
+          '<div class="hero-stat"><b>'+total+'</b><span>questões</span></div>'+
+          '<div class="hero-stat"><b>'+pctAcerto+'%</b><span>acerto</span></div>'+
+          '<div class="hero-stat"><b>'+streakDias+'</b><span>dias seguidos</span></div>'+
+        '</div></div>'+
+      countdownHtml+
+      '<div class="section-title">Questão do dia</div>'+
+      '<div class="card" id="q-dia-card">'+renderQuestaoDoDiaHTML(qDia, respostaHoje)+'</div>'+
+      '<div class="section-title">Progresso por matéria</div>'+
+      '<div class="card">'+progressoMateria.map(function(p){
+        const mat = MATERIAS[p.materia];
+        return '<div style="margin-bottom:12px;"><div class="card-row" style="margin-bottom:6px;">'+
+          '<span style="font-size:13px;font-weight:600;">'+mat.icon+' '+mat.nome+'</span>'+
+          '<span class="muted">'+p.pct+'%</span></div>'+
+          '<div class="progress-track"><div class="progress-fill" style="width:'+p.pct+'%;background:var(--'+mat.cor+');"></div></div></div>';
+      }).join('')+'</div>'+
+      '<div class="section-title">Sequência de estudos</div>'+
+      '<div class="card"><div class="streak-row">'+streakHtml+'</div><div class="streak-labels">'+labelsHtml+'</div></div>'+
+    '</div>';
+}
+
+// ───────────────────────────────────────────
+// EXPLICAR COM IA (usado em Conteúdo, Simulados e Perfil)
+// ───────────────────────────────────────────
+function explicarTopicoComIA(topicoId){
+  const t = TOPICS.find(function(x){return x.id===topicoId;});
+  iaPendingPrompt = 'Pode explicar mais sobre o tópico "'+t.titulo+'" ('+MATERIAS[t.materia].nome+')? Quero entender a fundo para a prova, com exemplos e possíveis pegadinhas de banca.';
+  switchTab('ia');
+}
+function explicarQuestaoComIA(qid, altIdx){
+  const q = QUESTIONS.find(function(x){return x.id===qid;});
+  const letras=['A','B','C','D','E'];
+  iaPendingPrompt = 'Errei esta questão:\n'+q.enunciado+'\nMarquei a alternativa '+letras[altIdx]+' ('+q.alternativas[altIdx]+').\nA correta era '+letras[q.correta]+' ('+q.alternativas[q.correta]+').\nExplique por que errei e ensine o conceito completo.';
+  switchTab('ia');
+}
+
+// ───────────────────────────────────────────
+// ABA 2 — CONTEÚDO
+// ───────────────────────────────────────────
+let contentState = { view:'materias', materia:null, topicoId:null };
+let contentFixAnswers = {};
+
+function getProgressoTopicos(){ return lsGet('ba_progresso_topicos', []); }
+function isTopicoConcluido(id){
+  return getProgressoTopicos().some(function(p){ return p.topico_id===id && p.concluido; });
+}
+function marcarTopicoConcluido(id){
+  const prog = getProgressoTopicos();
+  const idx = prog.findIndex(function(p){ return p.topico_id===id; });
+  if(idx>=0) prog[idx] = {topico_id:id, concluido:true, data:todayISO()};
+  else prog.push({topico_id:id, concluido:true, data:todayISO()});
+  lsSet('ba_progresso_topicos', prog);
+  toast('Tópico concluído! ✅');
+  renderConteudo();
+}
+function pctConcluidoMateria(materiaKey){
+  const topicos = TOPICS.filter(function(t){ return t.materia===materiaKey; });
+  const concluidos = topicos.filter(function(t){ return isTopicoConcluido(t.id); }).length;
+  return topicos.length ? Math.round(concluidos/topicos.length*100) : 0;
+}
+
+function renderConteudo(){
+  if(contentState.view==='topico') return renderConteudoTopico();
+  if(contentState.view==='topicos') return renderConteudoTopicos();
+  return renderConteudoMaterias();
+}
+
+function renderConteudoMaterias(){
+  const cardsHtml = Object.keys(MATERIAS).map(function(m){
+    const mat = MATERIAS[m];
+    const pct = pctConcluidoMateria(m);
+    return '<div class="card" onclick="abrirMateria(\''+m+'\')" style="cursor:pointer;">'+
+      '<div class="card-row"><div style="font-size:28px;">'+mat.icon+'</div>'+
+      '<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></div>'+
+      '<div style="font-size:16px;font-weight:700;margin-top:8px;">'+mat.nome+'</div>'+
+      '<div class="muted" style="margin-bottom:8px;">'+mat.total+' tópicos</div>'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+pct+'%;background:var(--'+mat.cor+');"></div></div>'+
+    '</div>';
+  }).join('');
+  document.getElementById('page-conteudo').innerHTML =
+    '<div class="navbar"><h1>Conteúdo</h1></div><div class="page-pad">'+cardsHtml+'</div>';
+}
+function abrirMateria(m){ contentState = {view:'topicos', materia:m, topicoId:null}; renderConteudo(); }
+function voltarMaterias(){ contentState = {view:'materias', materia:null, topicoId:null}; renderConteudo(); }
+
+function renderConteudoTopicos(){
+  const mat = MATERIAS[contentState.materia];
+  const topicos = TOPICS.filter(function(t){ return t.materia===contentState.materia; });
+  const itemsHtml = topicos.map(function(t){
+    const ok = isTopicoConcluido(t.id);
+    return '<div class="card" onclick="abrirTopico(\''+t.id+'\')" style="cursor:pointer;display:flex;align-items:center;gap:10px;">'+
+      '<span style="font-size:18px;">'+(ok?'✅':'⬜️')+'</span>'+
+      '<span style="flex:1;font-size:14.5px;font-weight:600;">'+t.titulo+'</span>'+
+      '<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'+
+    '</div>';
+  }).join('');
+  document.getElementById('page-conteudo').innerHTML =
+    '<div class="navbar"><button class="nav-back" onclick="voltarMaterias()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:17px;">'+mat.icon+' '+mat.nome+'</h1><div class="nav-side"></div></div>'+
+    '<div class="page-pad">'+itemsHtml+'</div>';
+}
+function abrirTopico(id){ contentFixAnswers = {}; contentState.view='topico'; contentState.topicoId=id; renderConteudo(); }
+function voltarTopicos(){ contentState.view='topicos'; contentState.topicoId=null; renderConteudo(); }
+
+function renderConteudoTopico(){
+  const t = TOPICS.find(function(x){ return x.id===contentState.topicoId; });
+  const mat = MATERIAS[t.materia];
+  const ok = isTopicoConcluido(t.id);
+  const paragrafos = t.resumo.split('\n\n').map(function(p){ return '<p>'+p+'</p>'; }).join('');
+  const fixacao = QUESTIONS.filter(function(q){ return q.topico===t.id; });
+  const fixacaoHtml = fixacao.map(function(q, idx){
+    return '<div class="card">'+renderFixacaoQuestaoHTML(q, idx)+'</div>';
+  }).join('') || '<div class="empty-state"><p>Sem questões de fixação para este tópico ainda.</p></div>';
+
+  document.getElementById('page-conteudo').innerHTML =
+    '<div class="navbar"><button class="nav-back" onclick="voltarTopicos()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:14px;">'+t.titulo+'</h1><div class="nav-side"></div></div>'+
+    '<div class="page-pad">'+
+      '<div class="card theory-block"><span class="badge badge-'+mat.cor+'">'+mat.icon+' '+mat.nome+'</span>'+
+        '<h2 style="font-size:18px;margin:10px 0;">'+t.titulo+'</h2>'+
+        paragrafos+
+        '<div class="example-card"><b>📌 Exemplo prático</b><br>'+t.exemplo+'</div>'+
+        '<div class="tip-card"><b>💡 Dica de prova</b><br>'+t.dica+'</div>'+
+        '<button class="btn btn-secondary btn-block" style="margin-top:12px;" onclick="explicarTopicoComIA(\''+t.id+'\')">Explicar mais com IA 🤖</button>'+
+      '</div>'+
+      '<div class="section-title">Questões de fixação</div>'+
+      fixacaoHtml+
+      '<button class="btn '+(ok?'btn-success':'btn-primary')+' btn-block" style="margin-top:6px;" onclick="marcarTopicoConcluido(\''+t.id+'\')" '+(ok?'disabled':'')+'>'+(ok?'✅ Tópico concluído':'Marcar tópico como concluído ✅')+'</button>'+
+    '</div>';
+}
+
+function renderFixacaoQuestaoHTML(q, idx){
+  const letras=['A','B','C','D','E'];
+  const respondida = contentFixAnswers.hasOwnProperty(q.id);
+  const sel = contentFixAnswers[q.id];
+  const altsHtml = q.alternativas.map(function(alt,i){
+    let cls='q-alt';
+    if(respondida){
+      cls+=' disabled';
+      if(i===q.correta) cls+=' correct';
+      else if(i===sel) cls+=' wrong';
+    }
+    return '<div class="'+cls+'" onclick="'+(respondida?'':'responderFixacao(\''+q.id+'\','+i+')')+'"><span class="letter">'+letras[i]+'</span><span>'+alt+'</span></div>';
+  }).join('');
+  const comentario = respondida
+    ? '<div class="q-comment"><b>Comentário</b>'+q.comentario+'</div><button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="explicarQuestaoComIA(\''+q.id+'\','+sel+')">Explicar com IA 🤖</button>'
+    : '';
+  return '<div class="q-enunciado">'+(idx+1)+'. '+q.enunciado+'</div>'+altsHtml+comentario;
+}
+function responderFixacao(qid, i){
+  const q = QUESTIONS.find(function(x){ return x.id===qid; });
+  contentFixAnswers[qid] = i;
+  const correta = (i===q.correta);
+  const respostas = lsGet('ba_respostas', []);
+  respostas.push({questao_id:q.id, materia:q.materia, alternativa:i, correta:correta, data:todayISO()});
+  lsSet('ba_respostas', respostas);
+  if(!correta){
+    const erros = lsGet('ba_caderno_erros', []);
+    erros.unshift({questao_id:q.id, materia:q.materia, enunciado:q.enunciado, data:todayISO()});
+    lsSet('ba_caderno_erros', erros.slice(0,50));
+  }
+  renderConteudo();
+}
+
+// ───────────────────────────────────────────
+// ABA 3 — SIMULADOS
+// ───────────────────────────────────────────
+const TEMPO_POR_QUESTAO = 90; // segundos, modo Prova
+let simState = { view:'lista', filtro:'todos' };
+let simAtual = null;
+let pendingSimConfig = null;
+
+function getQuestoesPorFiltro(filtro, qtd){
+  let pool = QUESTIONS.filter(function(q){
+    if(filtro.materia && q.materia!==filtro.materia) return false;
+    if(filtro.banca && q.banca!==filtro.banca) return false;
+    return true;
+  });
+  pool = pool.slice().sort(function(){ return Math.random()-0.5; });
+  return pool.slice(0, Math.min(qtd, pool.length));
+}
+function statusSimuladoPronto(id){
+  const historico = lsGet('ba_simulados', []);
+  const entradas = historico.filter(function(h){ return h.simuladoId===id; });
+  return entradas.length ? entradas[entradas.length-1] : null;
+}
+
+function renderSimulados(){
+  if(simState.view==='rodando') return renderSimuladoRodando();
+  if(simState.view==='resultado') return renderSimuladoResultado();
+  return renderSimuladosLista();
+}
+
+function renderSimuladosLista(){
+  const filtro = simState.filtro;
+  const pillsHtml = ['todos','bancario','vendas','atualidades'].map(function(f){
+    const label = f==='todos' ? 'Todos' : MATERIAS[f].nome;
+    return '<button class="pill'+(filtro===f?' active':'')+'" onclick="filtrarSimulados(\''+f+'\')">'+label+'</button>';
+  }).join('');
+
+  const cardsHtml = SIMULADOS_PRONTOS.filter(function(s){
+    const tag = s.filtro.materia || 'todos';
+    return filtro==='todos' || tag==='todos' || tag===filtro;
+  }).map(function(s){
+    const ultimo = statusSimuladoPronto(s.id);
+    const statusHtml = ultimo
+      ? '<span class="badge badge-green">Concluído — '+Math.round(ultimo.acertos/ultimo.total*100)+'%</span>'
+      : '<span class="badge badge-gray">Não iniciado</span>';
+    return '<div class="card" onclick="iniciarSimuladoPronto(\''+s.id+'\')" style="cursor:pointer;">'+
+      '<div class="card-row"><span style="font-weight:700;font-size:15px;">'+s.nome+'</span>'+statusHtml+'</div>'+
+      '<div class="muted" style="margin-top:4px;">'+s.qtd+' questões</div>'+
+    '</div>';
+  }).join('') || '<div class="empty-state"><p>Nenhum simulado encontrado para esse filtro.</p></div>';
+
+  document.getElementById('page-simulados').innerHTML =
+    '<div class="navbar"><h1>Simulados</h1>'+
+      '<button class="nav-icon-btn" onclick="abrirSheetNovoSimulado()" title="Criar simulado personalizado">'+
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>'+
+      '</button>'+
+    '</div>'+
+    '<div class="pills">'+pillsHtml+'</div>'+
+    '<div class="page-pad" style="padding-top:0;">'+cardsHtml+'</div>';
+}
+function filtrarSimulados(f){ simState.filtro=f; renderSimulados(); }
+
+function iniciarSimuladoPronto(id){
+  const s = SIMULADOS_PRONTOS.find(function(x){ return x.id===id; });
+  abrirSheetModoSimulado(s.nome, s.filtro, s.qtd, s.id);
+}
+function abrirSheetModoSimulado(nome, filtro, qtd, simuladoId){
+  pendingSimConfig = {nome:nome, filtro:filtro, qtd:qtd, simuladoId:simuladoId||null};
+  openSheet('Iniciar simulado',
+    '<p style="margin-bottom:14px;font-weight:600;">'+nome+' — '+qtd+' questões</p>'+
+    '<div class="field"><label>Modo</label><div style="display:flex;gap:8px;">'+
+      '<button class="btn btn-primary" style="flex:1;" onclick="confirmarInicioSimulado(\'prova\')">🏆 Prova</button>'+
+      '<button class="btn btn-secondary" style="flex:1;" onclick="confirmarInicioSimulado(\'estudo\')">📖 Estudo</button>'+
+    '</div></div>');
+}
+function confirmarInicioSimulado(modo){
+  const cfg = pendingSimConfig;
+  closeSheet();
+  iniciarSimulado(cfg.nome, cfg.filtro, cfg.qtd, modo, cfg.simuladoId);
+}
+
+function abrirSheetNovoSimulado(){
+  openSheet('Novo simulado personalizado',
+    '<div class="field"><label>Matéria</label><select id="novo-sim-materia">'+
+      '<option value="bancario">Conhecimentos Bancários</option>'+
+      '<option value="vendas">Vendas e Negociação</option>'+
+      '<option value="atualidades">Atualidades</option>'+
+      '<option value="misto">Misto (todas)</option>'+
+    '</select></div>'+
+    '<div class="field"><label>Quantidade</label><select id="novo-sim-qtd">'+
+      '<option value="10">10 questões</option><option value="20">20 questões</option><option value="30">30 questões</option>'+
+    '</select></div>'+
+    '<div class="field"><label>Modo</label><div style="display:flex;gap:8px;">'+
+      '<button class="btn btn-primary" style="flex:1;" onclick="criarSimuladoPersonalizado(\'prova\')">🏆 Prova</button>'+
+      '<button class="btn btn-secondary" style="flex:1;" onclick="criarSimuladoPersonalizado(\'estudo\')">📖 Estudo</button>'+
+    '</div></div>');
+}
+function criarSimuladoPersonalizado(modo){
+  const materia = document.getElementById('novo-sim-materia').value;
+  const qtd = +document.getElementById('novo-sim-qtd').value;
+  const filtro = materia==='misto' ? {} : {materia:materia};
+  const nome = 'Personalizado — '+(materia==='misto'?'Misto':MATERIAS[materia].nome)+' ('+qtd+'q)';
+  closeSheet();
+  iniciarSimulado(nome, filtro, qtd, modo, null);
+}
+
+function iniciarSimulado(nome, filtro, qtd, modo, simuladoId){
+  const questoes = getQuestoesPorFiltro(filtro, qtd);
+  if(!questoes.length){ toast('Nenhuma questão encontrada para esse filtro','error'); return; }
+  if(questoes.length < qtd) toast('Apenas '+questoes.length+' questões disponíveis para esse filtro.', 'info');
+  simAtual = {
+    nome:nome, simuladoId:simuladoId, modo:modo, questoes:questoes,
+    indice:0, respostas:{}, duvidas:{},
+    tempoRestante: questoes.length*TEMPO_POR_QUESTAO, tempoTotal: questoes.length*TEMPO_POR_QUESTAO,
+    timerId:null,
+  };
+  simState.view = 'rodando';
+  renderSimulados();
+  if(modo==='prova') iniciarTimerSimulado();
+}
+function iniciarTimerSimulado(){
+  if(simAtual.timerId) clearInterval(simAtual.timerId);
+  simAtual.timerId = setInterval(function(){
+    simAtual.tempoRestante--;
+    atualizarTimerUI();
+    if(simAtual.tempoRestante<=0){
+      clearInterval(simAtual.timerId);
+      finalizarSimulado();
+    }
+  }, 1000);
+}
+function atualizarTimerUI(){
+  const el = document.getElementById('sim-timer');
+  if(!el) return;
+  const min = Math.floor(simAtual.tempoRestante/60), seg = simAtual.tempoRestante%60;
+  const frac = simAtual.tempoRestante/simAtual.tempoTotal;
+  el.className = 'timer-pill'+(frac<=0.1?' danger':(frac<=0.3?' warn':''));
+  el.textContent = '⏱ '+min+':'+String(seg).padStart(2,'0');
+}
+
+function renderSimuladoRodando(){
+  const s = simAtual;
+  const q = s.questoes[s.indice];
+  const letras = ['A','B','C','D','E'];
+  const respondidaIdx = s.respostas[q.id];
+  const mostrarGabarito = (s.modo==='estudo' && respondidaIdx!==undefined);
+  const altsHtml = q.alternativas.map(function(alt,i){
+    let cls='q-alt';
+    if(mostrarGabarito){
+      cls+=' disabled';
+      if(i===q.correta) cls+=' correct';
+      else if(i===respondidaIdx) cls+=' wrong';
+    } else if(respondidaIdx===i){
+      cls+=' selected';
+    }
+    return '<div class="'+cls+'" onclick="'+(mostrarGabarito?'':'selecionarAlternativaSimulado('+i+')')+'"><span class="letter">'+letras[i]+'</span><span>'+alt+'</span></div>';
+  }).join('');
+  const comentarioHtml = mostrarGabarito ? '<div class="q-comment"><b>Comentário</b>'+q.comentario+'</div>' : '';
+  const pct = Math.round(((s.indice+1)/s.questoes.length)*100);
+  const isDuvida = !!s.duvidas[q.id];
+  const isUltima = (s.indice === s.questoes.length-1);
+
+  let timerHtml = '';
+  if(s.modo==='prova'){
+    const frac = s.tempoRestante/s.tempoTotal;
+    const cls = frac<=0.1?'danger':(frac<=0.3?'warn':'');
+    const min = Math.floor(s.tempoRestante/60), seg = s.tempoRestante%60;
+    timerHtml = '<span class="timer-pill '+cls+'" id="sim-timer">⏱ '+min+':'+String(seg).padStart(2,'0')+'</span>';
+  }
+
+  document.getElementById('page-simulados').innerHTML =
+    '<div class="navbar"><button class="nav-back" onclick="confirmarSairSimulado()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Sair</button>'+
+      '<h1 style="font-size:13.5px;flex:1;text-align:center;">'+s.nome+'</h1><div class="nav-side">'+timerHtml+'</div></div>'+
+    '<div class="page-pad">'+
+      '<div class="muted" style="margin-bottom:6px;">Questão '+(s.indice+1)+' de '+s.questoes.length+'</div>'+
+      '<div class="progress-track" style="margin-bottom:16px;"><div class="progress-fill" style="width:'+pct+'%;background:var(--blue);"></div></div>'+
+      '<div class="card">'+
+        '<div class="q-meta"><span class="badge badge-'+MATERIAS[q.materia].cor+'">'+MATERIAS[q.materia].icon+' '+MATERIAS[q.materia].nome+'</span><span class="badge badge-gray">'+q.banca+' '+q.ano+'</span></div>'+
+        '<div class="q-enunciado">'+q.enunciado+'</div>'+altsHtml+comentarioHtml+
+      '</div>'+
+      '<button class="btn btn-secondary btn-block" style="margin-bottom:10px;" onclick="marcarDuvidaSimulado()">'+(isDuvida?'⚑ Dúvida marcada':'⚑ Marcar dúvida')+'</button>'+
+      '<div style="display:flex;gap:10px;">'+
+        '<button class="btn btn-secondary" style="flex:1;" onclick="navegarSimulado(-1)" '+(s.indice===0?'disabled':'')+'>← Anterior</button>'+
+        '<button class="btn btn-primary" style="flex:1;" onclick="'+(isUltima?'finalizarSimulado()':'navegarSimulado(1)')+'">'+(isUltima?'Finalizar':'Próxima →')+'</button>'+
+      '</div>'+
+    '</div>';
+}
+function selecionarAlternativaSimulado(i){
+  simAtual.respostas[simAtual.questoes[simAtual.indice].id] = i;
+  renderSimulados();
+}
+function marcarDuvidaSimulado(){
+  const qid = simAtual.questoes[simAtual.indice].id;
+  simAtual.duvidas[qid] = !simAtual.duvidas[qid];
+  renderSimulados();
+}
+function navegarSimulado(delta){
+  simAtual.indice = Math.max(0, Math.min(simAtual.questoes.length-1, simAtual.indice+delta));
+  renderSimulados();
+}
+function confirmarSairSimulado(){
+  openSheet('Saída do simulado',
+    '<p class="muted" style="margin-bottom:14px;">Se você saiu agora, o progresso deste simulado será perdido. Deseja continuar?</p>'+
+    '<button class="btn btn-danger btn-block" style="margin-bottom:8px;" onclick="sairSimulado()">Sair sem salvar</button>'+
+    '<button class="btn btn-secondary btn-block" onclick="closeSheet()">Continuar simulado</button>');
+}
+function sairSimulado(){
+  if(simAtual && simAtual.timerId) clearInterval(simAtual.timerId);
+  simAtual = null;
+  simState.view = 'lista';
+  closeSheet();
+  renderSimulados();
+}
+function finalizarSimulado(){
+  const s = simAtual;
+  if(s.timerId) clearInterval(s.timerId);
+  let acertos = 0;
+  const porMateria = {};
+  s.questoes.forEach(function(q){
+    const respIdx = s.respostas[q.id];
+    const correta = (respIdx===q.correta);
+    if(correta) acertos++;
+    if(!porMateria[q.materia]) porMateria[q.materia] = {acertos:0, total:0};
+    porMateria[q.materia].total++;
+    if(correta) porMateria[q.materia].acertos++;
+    const respostas = lsGet('ba_respostas', []);
+    respostas.push({questao_id:q.id, materia:q.materia, alternativa: respIdx===undefined?-1:respIdx, correta:correta, data:todayISO()});
+    lsSet('ba_respostas', respostas);
+    if(!correta){
+      const erros = lsGet('ba_caderno_erros', []);
+      erros.unshift({questao_id:q.id, materia:q.materia, enunciado:q.enunciado, data:todayISO()});
+      lsSet('ba_caderno_erros', erros.slice(0,50));
+    }
+  });
+  const resultado = {
+    nome:s.nome, materia: Object.keys(porMateria).length===1?Object.keys(porMateria)[0]:'misto',
+    acertos:acertos, total:s.questoes.length, data:todayISO(), simuladoId:s.simuladoId,
+    porMateria:porMateria,
+    questoesErradas: s.questoes.filter(function(q){ return s.respostas[q.id]!==q.correta; })
+      .map(function(q){ return {questao_id:q.id, alternativa: s.respostas[q.id]===undefined?-1:s.respostas[q.id]}; }),
+  };
+  const historico = lsGet('ba_simulados', []);
+  historico.push(resultado);
+  lsSet('ba_simulados', historico);
+  s.resultado = resultado;
+  simState.view = 'resultado';
+  renderSimulados();
+}
+function renderSimuladoResultado(){
+  const r = simAtual.resultado;
+  const pct = Math.round(r.acertos/r.total*100);
+  const emoji = pct<50?'😢':(pct<70?'😐':(pct<85?'😊':'🏆'));
+  const corAnel = pct<50?'var(--red)':(pct<70?'var(--orange)':'var(--green)');
+
+  const barrasMateria = Object.keys(r.porMateria).map(function(m){
+    const d = r.porMateria[m];
+    const p = Math.round(d.acertos/d.total*100);
+    const mat = MATERIAS[m];
+    return '<div style="margin-bottom:10px;"><div class="card-row" style="margin-bottom:4px;"><span style="font-size:13px;font-weight:600;">'+mat.icon+' '+mat.nome+'</span><span class="muted">'+d.acertos+'/'+d.total+'</span></div>'+
+      '<div class="progress-track"><div class="progress-fill" style="width:'+p+'%;background:var(--'+mat.cor+');"></div></div></div>';
+  }).join('');
+
+  const erradasHtml = r.questoesErradas.map(function(e){
+    const q = QUESTIONS.find(function(x){ return x.id===e.questao_id; });
+    return '<div class="card"><span class="badge badge-'+MATERIAS[q.materia].cor+'">'+MATERIAS[q.materia].nome+'</span>'+
+      '<div style="margin:8px 0;font-size:13.5px;">'+q.enunciado+'</div>'+
+      '<button class="btn btn-ghost btn-sm" onclick="explicarQuestaoComIA(\''+q.id+'\','+e.alternativa+')">Explicar com IA 🤖</button>'+
+    '</div>';
+  }).join('') || '<div class="empty-state"><p>Você não errou nenhuma questão! 🎉</p></div>';
+
+  document.getElementById('page-simulados').innerHTML =
+    '<div class="navbar"><h1>Resultado</h1></div>'+
+    '<div class="page-pad">'+
+      '<div class="card" style="text-align:center;">'+
+        '<div class="score-ring" style="background:conic-gradient('+corAnel+' '+(pct*3.6)+'deg, var(--bg3) 0deg);">'+
+          '<div style="background:var(--bg2);width:108px;height:108px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;"><b>'+r.acertos+'/'+r.total+'</b><span>'+pct+'%</span></div>'+
+        '</div>'+
+        '<div style="font-size:40px;margin-top:6px;">'+emoji+'</div>'+
+      '</div>'+
+      '<div class="section-title">Acertos por matéria</div>'+
+      '<div class="card">'+barrasMateria+'</div>'+
+      '<div class="section-title">Questões erradas</div>'+
+      erradasHtml+
+      '<div style="display:flex;gap:8px;margin-top:14px;">'+
+        '<button class="btn btn-secondary" style="flex:1;" onclick="refazerSimulado()">Refazer</button>'+
+        '<button class="btn btn-secondary" style="flex:1;" onclick="voltarListaSimulados()">Novo simulado</button>'+
+      '</div>'+
+      '<button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="voltarListaSimulados()">Voltar</button>'+
+    '</div>';
+}
+function refazerSimulado(){
+  const s = simAtual;
+  simAtual = {
+    nome:s.nome, simuladoId:s.simuladoId, modo:s.modo, questoes:s.questoes,
+    indice:0, respostas:{}, duvidas:{}, tempoRestante:s.tempoTotal, tempoTotal:s.tempoTotal, timerId:null,
+  };
+  simState.view = 'rodando';
+  renderSimulados();
+  if(simAtual.modo==='prova') iniciarTimerSimulado();
+}
+function voltarListaSimulados(){
+  simAtual = null;
+  simState.view = 'lista';
+  renderSimulados();
+}
+
+// ───────────────────────────────────────────
+// ABA 4 — ASSISTENTE IA
+// ───────────────────────────────────────────
+const IA_LIMITE_DIARIO = 10;
+const IA_CHIPS = [
+  '📅 Plano de estudos 30 dias para o BB',
+  '📋 Resumo de Conhecimentos Bancários',
+  '🤝 O que mais cai em Vendas no BB?',
+  '📰 Principais atualidades do mercado financeiro',
+  '🃏 Crie 5 flashcards sobre o SFN',
+  '⚠️ Pegadinhas clássicas do Bacen',
+];
+
+function getChatHistory(){ return lsGet('ba_chat_history', []); }
+function saveChatHistory(h){ lsSet('ba_chat_history', h.slice(-20)); }
+function getIaCountHoje(){ return lsGet('ba_ia_count_'+todayISO(), 0); }
+function incrementarIaCount(){ lsSet('ba_ia_count_'+todayISO(), getIaCountHoje()+1); }
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+function autoResizeChatInput(el){
+  el.style.height='auto';
+  el.style.height = Math.min(el.scrollHeight, 100)+'px';
+}
+function scrollChatToBottom(){
+  const area = document.getElementById('chat-area');
+  if(area) area.scrollTop = area.scrollHeight + 200;
+}
+
+function renderIA(){
+  const historico = getChatHistory();
+  const restantes = Math.max(0, IA_LIMITE_DIARIO - getIaCountHoje());
+  const mostrarChips = historico.length===0;
+
+  const bubblesHtml = historico.map(function(m){
+    return '<div class="bubble '+(m.role==='user'?'user':'ai')+'">'+escapeHtml(m.content)+'</div>';
+  }).join('');
+
+  document.getElementById('page-ia').innerHTML =
+    '<div class="navbar"><h1>Assistente IA</h1>'+
+      '<button class="nav-icon-btn" onclick="limparChat()" title="Limpar conversa">'+
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>'+
+      '</button></div>'+
+    '<div class="chat-area" id="chat-area">'+bubblesHtml+'</div>'+
+    (mostrarChips ? '<div class="chips-row" id="chips-row">'+IA_CHIPS.map(function(c){ return '<button class="chip" onclick="enviarChip(this)">'+c+'</button>'; }).join('')+'</div>' : '')+
+    '<div class="ia-count-label">'+restantes+' mensagens restantes hoje (plano Free)</div>'+
+    '<div class="chat-input-bar">'+
+      '<textarea id="chat-input" rows="1" placeholder="Pergunte algo..." oninput="autoResizeChatInput(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();enviarMensagemChat();}"></textarea>'+
+      '<button class="chat-send" id="chat-send-btn" onclick="enviarMensagemChat()">'+
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
+      '</button>'+
+    '</div>';
+
+  scrollChatToBottom();
+
+  if(iaPendingPrompt){
+    const input = document.getElementById('chat-input');
+    input.value = iaPendingPrompt;
+    autoResizeChatInput(input);
+    iaPendingPrompt = null;
+  }
+}
+function enviarChip(btn){
+  document.getElementById('chat-input').value = btn.textContent;
+  enviarMensagemChat();
+}
+function limparChat(){
+  lsSet('ba_chat_history', []);
+  renderIA();
+}
+function mostrarTypingIndicator(){
+  const area = document.getElementById('chat-area');
+  if(!area) return;
+  const div = document.createElement('div');
+  div.className = 'typing-dots';
+  div.id = 'typing-indicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  area.appendChild(div);
+  scrollChatToBottom();
+}
+async function chamarAnthropicAPI(historico){
+  const mensagens = historico.map(function(m){ return {role:m.role, content:m.content}; });
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'anthropic-version': '2023-06-01',
+      'x-api-key': ANTHROPIC_KEY,
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      system: SYSTEM_PROMPT,
+      messages: mensagens,
+    }),
+  });
+  if(!res.ok){
+    const errBody = await res.text();
+    throw new Error('HTTP '+res.status+' '+errBody.slice(0,150));
+  }
+  const data = await res.json();
+  return (data.content && data.content[0] && data.content[0].text) || '(resposta vazia)';
+}
+async function enviarMensagemChat(){
+  const input = document.getElementById('chat-input');
+  const texto = input.value.trim();
+  if(!texto) return;
+  if(getIaCountHoje() >= IA_LIMITE_DIARIO){ abrirSheetLimiteIA(); return; }
+
+  let historico = getChatHistory();
+  historico.push({role:'user', content:texto});
+  saveChatHistory(historico);
+  incrementarIaCount();
+  renderIA();
+  mostrarTypingIndicator();
+
+  try{
+    const resposta = await chamarAnthropicAPI(getChatHistory());
+    historico = getChatHistory();
+    historico.push({role:'assistant', content:resposta});
+    saveChatHistory(historico);
+  } catch(e){
+    toast('Erro ao falar com a IA: '+e.message, 'error');
+    historico = getChatHistory();
+    historico.push({role:'assistant', content:'Desculpe, não consegui responder agora. Verifique a chave ANTHROPIC_KEY configurada no topo do script ou tente novamente em alguns instantes.'});
+    saveChatHistory(historico);
+  }
+  renderIA();
+}
+function abrirSheetLimiteIA(){
+  openSheet('Limite diário atingido',
+    '<p class="muted" style="margin-bottom:16px;">Você atingiu o limite de '+IA_LIMITE_DIARIO+' mensagens diárias do plano Free. Volte amanhã ou faça upgrade para mensagens ilimitadas.</p>'+
+    '<button class="btn btn-primary btn-block" onclick="closeSheet();switchTab(\'perfil\');">Ver planos</button>');
+}
+
+// ───────────────────────────────────────────
+// ABA 5 — PERFIL
+// ───────────────────────────────────────────
+function truncar(str, n){ return str.length>n ? str.slice(0,n)+'…' : str; }
+function formatarDataBR(iso){
+  if(!iso) return '';
+  const partes = iso.split('-');
+  return partes[2]+'/'+partes[1]+'/'+partes[0];
+}
+function renderPerfil(){
+  const perfil = getPerfil() || {nome:'Estudante', concurso_alvo:'Ambos', data_prova:'', meta_diaria:20};
+  const respostas = lsGet('ba_respostas', []);
+  const total = respostas.length;
+  const acertos = respostas.filter(function(r){ return r.correta; }).length;
+  const pct = total ? Math.round(acertos/total*100) : 0;
+  const topicosConcluidos = getProgressoTopicos().filter(function(p){ return p.concluido; }).length;
+  const inicial = (perfil.nome||'E').charAt(0).toUpperCase();
+
+  const erros = lsGet('ba_caderno_erros', []).slice(0,10);
+  const errosHtml = erros.map(function(e){
+    const mat = MATERIAS[e.materia];
+    return '<div class="card"><div class="card-row"><span class="badge badge-'+mat.cor+'">'+mat.icon+' '+mat.nome+'</span><span class="muted">'+formatarDataBR(e.data)+'</span></div>'+
+      '<div style="margin:8px 0;font-size:13.5px;">'+truncar(e.enunciado,90)+'</div>'+
+      '<div style="display:flex;gap:8px;">'+
+        '<button class="btn btn-secondary btn-sm" style="flex:1;" onclick="revisarErro(\''+e.questao_id+'\')">Revisar</button>'+
+        '<button class="btn btn-ghost btn-sm" style="flex:1;" onclick="explicarQuestaoComIA(\''+e.questao_id+'\',-1)">Explicar com IA 🤖</button>'+
+      '</div></div>';
+  }).join('') || '<div class="empty-state"><p>Nenhum erro registrado ainda. 🎉</p></div>';
+
+  const simulados = lsGet('ba_simulados', []);
+  const simHtml = simulados.slice().reverse().map(function(s){
+    const idxReal = simulados.indexOf(s);
+    const pct2 = Math.round(s.acertos/s.total*100);
+    return '<div class="card"><div class="card-row"><span style="font-weight:600;font-size:13.5px;">'+s.nome+'</span><span class="badge badge-blue">'+pct2+'%</span></div>'+
+      '<div class="muted" style="margin:4px 0 8px;">'+formatarDataBR(s.data)+' • '+s.acertos+'/'+s.total+'</div>'+
+      '<button class="btn btn-secondary btn-sm btn-block" onclick="verDetalhesSimulado('+idxReal+')">Ver detalhes</button>'+
+    '</div>';
+  }).join('') || '<div class="empty-state"><p>Nenhum simulado realizado ainda.</p></div>';
+
+  document.getElementById('page-perfil').innerHTML =
+    '<div class="navbar"><h1>Perfil</h1></div>'+
+    '<div class="page-pad">'+
+      '<div class="profile-header"><div class="avatar">'+inicial+'</div><div><div style="font-size:18px;font-weight:700;">'+escapeHtml(perfil.nome)+'</div><span class="badge badge-blue">Free</span></div></div>'+
+      '<div class="profile-stats">'+
+        '<div class="profile-stat"><b>'+total+'</b><span>questões</span></div>'+
+        '<div class="profile-stat"><b>'+pct+'%</b><span>acerto geral</span></div>'+
+        '<div class="profile-stat"><b>'+topicosConcluidos+'</b><span>tópicos concluídos</span></div>'+
+      '</div>'+
+      '<div class="section-title">Caderno de erros</div>'+errosHtml+
+      '<div class="section-title">Histórico de simulados</div>'+simHtml+
+      '<div class="section-title">Configurações</div>'+
+      '<div class="card">'+
+        '<div class="field"><label>Nome</label><input type="text" id="cfg-nome" value="'+escapeHtml(perfil.nome||'')+'"></div>'+
+        '<div class="field"><label>Concurso alvo</label><select id="cfg-concurso">'+
+          ['BB','Caixa','Ambos'].map(function(c){ return '<option value="'+c+'" '+(perfil.concurso_alvo===c?'selected':'')+'>'+c+'</option>'; }).join('')+
+        '</select></div>'+
+        '<div class="field"><label>Data da prova</label><input type="date" id="cfg-data-prova" value="'+(perfil.data_prova||'')+'"></div>'+
+        '<div class="field"><label>Meta diária de questões</label><select id="cfg-meta">'+
+          [10,20,30,50].map(function(n){ return '<option value="'+n+'" '+(perfil.meta_diaria===n?'selected':'')+'>'+n+' questões/dia</option>'; }).join('')+
+        '</select></div>'+
+        '<button class="btn btn-primary btn-block" onclick="salvarConfiguracoes()">Salvar</button>'+
+      '</div>'+
+      '<div class="section-title">Planos</div>'+
+      '<div class="plan-card highlight"><div class="card-row"><b>Free</b><span class="badge badge-green">Atual</span></div>'+
+        '<p class="muted" style="margin-top:4px;">10 mensagens de IA/dia, conteúdo e simulados completos.</p></div>'+
+      '<div class="plan-card"><div class="card-row"><b>Mensal — R$ 49,90</b><span class="badge badge-gray">Em breve</span></div>'+
+        '<p class="muted" style="margin-top:4px;">IA ilimitada e simulados extras.</p>'+
+        '<button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="window.location.hash=\'upgrade-mensal\'">Assinar</button></div>'+
+      '<div class="plan-card"><div class="card-row"><b>Vitalício — R$ 197</b><span class="badge badge-gray">Em breve</span></div>'+
+        '<p class="muted" style="margin-top:4px;">Acesso vitalício a todos os recursos.</p>'+
+        '<button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="window.location.hash=\'upgrade-vitalicio\'">Assinar</button></div>'+
+      '<button class="btn btn-danger btn-block" style="margin-top:20px;" onclick="confirmarResetDados()">Resetar dados</button>'+
+    '</div>';
+}
+function revisarErro(qid){
+  const q = QUESTIONS.find(function(x){ return x.id===qid; });
+  if(!q){ toast('Questão não encontrada','error'); return; }
+  const letras = ['A','B','C','D','E'];
+  const altsHtml = q.alternativas.map(function(alt,i){
+    let cls = 'q-alt disabled'+(i===q.correta?' correct':'');
+    return '<div class="'+cls+'"><span class="letter">'+letras[i]+'</span><span>'+alt+'</span></div>';
+  }).join('');
+  openSheet('Revisão da questão',
+    '<div class="q-enunciado">'+q.enunciado+'</div>'+altsHtml+
+    '<div class="q-comment"><b>Comentário</b>'+q.comentario+'</div>'+
+    '<button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="closeSheet();explicarQuestaoComIA(\''+q.id+'\',-1);">Explicar com IA 🤖</button>');
+}
+function verDetalhesSimulado(idx){
+  const historico = lsGet('ba_simulados', []);
+  const s = historico[idx];
+  if(!s){ toast('Simulado não encontrado','error'); return; }
+  const pct = Math.round(s.acertos/s.total*100);
+  const porMatHtml = Object.keys(s.porMateria||{}).map(function(m){
+    const d = s.porMateria[m];
+    return '<div class="muted" style="margin-bottom:4px;">'+MATERIAS[m].icon+' '+MATERIAS[m].nome+': '+d.acertos+'/'+d.total+'</div>';
+  }).join('');
+  openSheet(s.nome,
+    '<p style="font-size:28px;font-weight:700;text-align:center;">'+s.acertos+'/'+s.total+' — '+pct+'%</p>'+
+    '<p class="muted" style="text-align:center;margin-bottom:14px;">'+formatarDataBR(s.data)+'</p>'+
+    porMatHtml);
+}
+function salvarConfiguracoes(){
+  const perfil = getPerfil() || {};
+  perfil.nome = document.getElementById('cfg-nome').value.trim() || 'Estudante';
+  perfil.concurso_alvo = document.getElementById('cfg-concurso').value;
+  perfil.data_prova = document.getElementById('cfg-data-prova').value;
+  perfil.meta_diaria = +document.getElementById('cfg-meta').value;
+  savePerfil(perfil);
+  toast('Perfil salvo!');
+  renderPerfil();
+}
+function confirmarResetDados(){
+  openSheet('Resetar todos os dados?',
+    '<p class="muted" style="margin-bottom:16px;">Isso vai apagar permanentemente seu progresso, respostas, simulados e histórico de chat. Essa ação não pode ser desfeita.</p>'+
+    '<button class="btn btn-danger btn-block" style="margin-bottom:8px;" onclick="resetarDados()">Sim, resetar tudo</button>'+
+    '<button class="btn btn-secondary btn-block" onclick="closeSheet()">Cancelar</button>');
+}
+function resetarDados(){
+  Object.keys(localStorage).filter(function(k){ return k.indexOf('ba_')===0; }).forEach(function(k){ localStorage.removeItem(k); });
+  closeSheet();
+  toast('Dados resetados!');
+  location.reload();
+}
+
+// ───────────────────────────────────────────
+// ONBOARDING
+// ───────────────────────────────────────────
+let obConcurso = null;
+function obSelectConcurso(btn, val){
+  obConcurso = val;
+  btn.parentElement.querySelectorAll('.ob-opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(()=>obNext(2), 200);
+}
+function obNext(n){
+  document.querySelectorAll('.ob-slide').forEach(s=>s.classList.toggle('active', +s.dataset.slide===n));
+  document.querySelectorAll('.ob-dot').forEach(d=>d.classList.toggle('active', +d.dataset.dot===n));
+}
+function finishOnboarding(){
+  const nome = document.getElementById('ob-nome').value.trim() || 'Estudante';
+  const dataProva = document.getElementById('ob-data-prova').value || '';
+  savePerfil({
+    nome: nome,
+    concurso_alvo: obConcurso || 'Ambos',
+    data_prova: dataProva,
+    meta_diaria: 20,
+  });
+  localStorage.setItem('ba_onboarding_done', 'true');
+  document.getElementById('onboarding').classList.add('hidden');
+  toast('Bem-vindo(a), '+nome+'! Vamos estudar 🚀');
+  bootApp();
+}
+
+// ───────────────────────────────────────────
+// BOOT
+// ───────────────────────────────────────────
+function bootApp(){
+  switchTab('inicio');
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  const done = localStorage.getItem('ba_onboarding_done');
+  const perfil = getPerfil();
+  if(!done || !perfil){
+    document.getElementById('onboarding').classList.remove('hidden');
+  } else {
+    bootApp();
+  }
+});
+
+</script>
+</body>
+</html>
