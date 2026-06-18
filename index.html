@@ -235,6 +235,24 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
 .plan-card{border-radius:16px;padding:16px;background:var(--bg2);box-shadow:var(--shadow);margin-bottom:10px;border:1.5px solid transparent;}
 .plan-card.highlight{border-color:var(--blue);}
 
+/* ── PLANOS COM ANCORAGEM DE PREÇO ────────────────────── */
+.plano-card{border-radius:18px;padding:18px;background:var(--bg2);box-shadow:var(--shadow);margin-bottom:14px;border:1.5px solid transparent;}
+.plano-card.destaque{border:2px solid var(--blue);transform:scale(1.02);box-shadow:0 10px 32px rgba(0,0,0,.14);}
+.plano-card h3{font-size:18px;font-weight:700;margin-bottom:8px;}
+.badge-lancamento{display:inline-flex;padding:5px 11px;border-radius:99px;background:var(--orange-light);color:var(--orange);font-size:11.5px;font-weight:700;margin-bottom:10px;}
+.preco-ancoragem{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.preco-de{font-size:14px;color:var(--text3);text-decoration:line-through;}
+.preco-por{font-size:28px;font-weight:800;color:var(--text);}
+.preco-obs{font-size:12.5px;color:var(--text3);margin:2px 0 12px;}
+.beneficios-lista{list-style:none;display:flex;flex-direction:column;gap:7px;font-size:13.5px;margin-bottom:14px;}
+.aviso-pequeno{font-size:11px;color:var(--text3);line-height:1.4;margin-top:10px;}
+.plano-alternativa{opacity:.88;}
+.plano-alternativa h3{font-size:15px;}
+
+/* ── REVISÃO LIVRE ─────────────────────────────────────── */
+.card-revisao{background:linear-gradient(135deg,var(--purple) 0%,var(--blue) 100%);color:#fff;cursor:pointer;}
+.card-revisao .muted{color:rgba(255,255,255,.82);}
+
 /* ── ONBOARDING ────────────────────────────────────────── */
 #onboarding{
   position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;color:#fff;
@@ -469,7 +487,7 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
   <div class="ob-slide active" data-slide="1">
     <div class="ob-icon">🏦</div>
     <h2>Qual concurso você quer passar?</h2>
-    <p>Vamos focar seus estudos no que mais importa.</p>
+    <p>Vamos focar seus estudos no que mais importa. E quando você concluir um módulo, pode revisá-lo sempre que quiser, sem perder o progresso. 📖</p>
     <div class="ob-options">
       <button class="ob-opt" data-val="BB" onclick="obSelectConcurso(this,'BB')">Banco do Brasil</button>
       <button class="ob-opt" data-val="Caixa" onclick="obSelectConcurso(this,'Caixa')">Caixa Econômica Federal</button>
@@ -477,14 +495,24 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
     </div>
   </div>
   <div class="ob-slide" data-slide="2">
+    <div class="ob-icon">🧭</div>
+    <h2>Qual o seu momento de estudo?</h2>
+    <p>Assim conseguimos te indicar o melhor próximo passo na tela de início.</p>
+    <div class="ob-options">
+      <button class="ob-opt" data-val="iniciante" onclick="obSelectMomento(this,'iniciante')">🌱 Iniciante — Nunca estudei para concursos bancários</button>
+      <button class="ob-opt" data-val="retomada" onclick="obSelectMomento(this,'retomada')">🔄 Retomada — Já estudei antes, mas preciso recomeçar com organização</button>
+      <button class="ob-opt" data-val="reta_final" onclick="obSelectMomento(this,'reta_final')">🎯 Reta final — Já tenho base, quero focar em questões e revisão</button>
+    </div>
+  </div>
+  <div class="ob-slide" data-slide="3">
     <div class="ob-icon">📅</div>
     <h2>Qual a data prevista da prova?</h2>
     <p>Isso nos ajuda a montar seu cronômetro de contagem regressiva.</p>
     <input type="date" class="ob-input" id="ob-data-prova">
-    <button class="btn btn-primary btn-block" onclick="obNext(3)">Continuar</button>
-    <button class="ob-skip" onclick="obNext(3)">Não sei ainda</button>
+    <button class="btn btn-primary btn-block" onclick="obNext(4)">Continuar</button>
+    <button class="ob-skip" onclick="obNext(4)">Não sei ainda</button>
   </div>
-  <div class="ob-slide" data-slide="3">
+  <div class="ob-slide" data-slide="4">
     <div class="ob-icon">👋</div>
     <h2>Qual seu nome?</h2>
     <p>Para deixar tudo mais pessoal por aqui.</p>
@@ -495,6 +523,7 @@ hr.divider{height:0.5px;background:var(--border);margin:10px 0;border:none;}
     <span class="ob-dot active" data-dot="1"></span>
     <span class="ob-dot" data-dot="2"></span>
     <span class="ob-dot" data-dot="3"></span>
+    <span class="ob-dot" data-dot="4"></span>
   </div>
 </div>
 
@@ -553,9 +582,10 @@ const FRASES_MOTIVACIONAIS = [
 ];
 
 const MATERIAS = {
-  bancario:    {nome:'Conhecimentos Bancários', cor:'blue',   icon:'🏦', total:12},
-  vendas:      {nome:'Vendas e Negociação',     cor:'green',  icon:'🤝', total:8},
-  atualidades: {nome:'Atualidades',             cor:'orange', icon:'📰', total:6},
+  bancario:     {nome:'Conhecimentos Bancários', cor:'blue',   icon:'🏦', total:12},
+  vendas:       {nome:'Vendas e Negociação',     cor:'green',  icon:'🤝', total:8},
+  atualidades:  {nome:'Atualidades',             cor:'orange', icon:'📰', total:6},
+  atendimento:  {nome:'Atendimento Bancário',    cor:'purple', icon:'📞', total:6},
 };
 
 // ───────────────────────────────────────────
@@ -798,217 +828,302 @@ Após período de tolerância inicial (um ciclo de fatura), o cliente que perman
 Essa regulação acompanha uma tendência mais ampla de proteção ao consumidor de crédito, junto com Cadastro Positivo, Open Finance e regras mais rígidas de transparência no CET.`,
   exemplo:'Um cliente que deixa R$1.000 no rotativo não pode acumular encargos que superem R$2.000 (100% sobre o original) — antes da regra, não havia esse limite.',
   dica:'Pegadinha certeira: trocar o percentual do teto (100% do valor da dívida) ou confundir essa regra do rotativo do cartão com outras modalidades de crédito.' },
+
+// ═══ ATENDIMENTO BANCÁRIO (6) ═══
+{ id:'perfil-cliente-moderno', materia:'atendimento', titulo:'Perfil do Cliente Bancário Moderno',
+  resumo:`O cliente bancário hoje é multicanal — usa aplicativo, internet banking e agência física de forma intercambiável, migrando entre eles sem que isso pareça uma mudança de "sistema". Ele espera respostas rápidas, transparência nas taxas e atendimento humanizado mesmo nos canais digitais.
+
+A jornada desse cliente raramente é linear: ele pode pesquisar um produto no app, tirar uma dúvida pelo chat e só fechar o contrato na agência. Por isso, o conceito central cobrado em prova é o de atendimento omnichannel — a integração consistente entre canais, e não apenas a presença simultânea em vários deles (o que seria apenas "multicanal").`,
+  exemplo:'Um cliente pode pesquisar um produto no app, tirar dúvida no chat e fechar contrato na agência — o atendimento precisa ser consistente em todos os pontos.',
+  dica:'Bancas cobram o conceito de "atendimento omnichannel" — integração entre canais, não apenas presença em vários. Não confunda multicanal (vários canais isolados) com omnichannel (canais integrados).' },
+
+{ id:'comunicacao-eficaz', materia:'atendimento', titulo:'Comunicação Eficaz no Atendimento',
+  resumo:`Comunicação eficaz no atendimento bancário é clara, objetiva e adaptada ao perfil do cliente, evitando jargão técnico desnecessário. O atendente deve confirmar o entendimento antes de avançar, e adaptar o tom de voz ao canal — mais formal em e-mail, mais direto e ágil no chat.
+
+Esse tipo de comunicação se conecta ao conceito de comunicação assertiva: expressar-se de forma clara e respeitosa, sem submissão (passividade) nem imposição (agressividade) — diferente de simplesmente "ser direto" ou "impor uma posição".`,
+  exemplo:'Em vez de "será processado o débito conforme cláusula contratual", dizer "o valor será debitado automaticamente todo dia 5".',
+  dica:'Cesgranrio cobra muito a diferença entre comunicação assertiva e comunicação agressiva/passiva.' },
+
+{ id:'canais-digitais', materia:'atendimento', titulo:'Canais Digitais de Atendimento',
+  resumo:`Os principais canais de atendimento bancário são o app, o internet banking, o chatbot, o SAC, a ouvidoria e as redes sociais. Cada canal tem um propósito específico: o chatbot resolve dúvidas simples e rápidas; o SAC trata reclamações formais; e a ouvidoria é a última instância interna do banco antes de o cliente recorrer a órgãos externos, como Bacen ou Procon.
+
+A ordem de escalonamento de uma reclamação é um dos pontos mais cobrados em prova: primeiro o SAC, depois a ouvidoria (caso a reclamação não seja resolvida em até 5 dias úteis), e só então os órgãos externos.`,
+  exemplo:'Reclamação não resolvida pelo SAC em até 5 dias úteis pode ser escalada à ouvidoria do banco.',
+  dica:'A ordem hierárquica de reclamação (SAC → Ouvidoria → Bacen/Procon) é frequentemente cobrada em prova.' },
+
+{ id:'etica-atendimento', materia:'atendimento', titulo:'Ética no Atendimento ao Cliente',
+  resumo:`O atendimento bancário ético se baseia no sigilo bancário, na não discriminação, na transparência sobre custos e riscos e no respeito ao Código de Defesa do Consumidor. O atendente não pode pressionar a venda nem omitir informação relevante, mesmo que isso "ajude" a fechar negócio no curto prazo.
+
+O sigilo bancário, embora seja regra geral, tem exceções legais expressamente previstas: ordem judicial, requisição de CPI e solicitação da Receita Federal. Fora dessas hipóteses, nenhuma informação do cliente pode ser compartilhada sem autorização.`,
+  exemplo:'Informar todas as taxas de uma conta antes da abertura, mesmo que isso "desestimule" a venda imediata.',
+  dica:'Sigilo bancário tem exceções legais (ordem judicial, CPI, Receita Federal) — isso é cobrado com frequência.' },
+
+{ id:'cx-bancario', materia:'atendimento', titulo:'Experiência do Cliente (CX) no Setor Bancário',
+  resumo:`CX (Customer Experience) é o conjunto de percepções do cliente ao longo de toda a jornada com o banco — vai além da satisfação pontual de uma interação isolada, envolvendo confiança, facilidade de uso e percepção de valor ao longo do tempo.
+
+Duas métricas centrais ajudam a medir CX: o CSAT, que mede a satisfação pontual de uma interação específica, e o NPS, que mede a lealdade geral do cliente à marca pela pergunta "de 0 a 10, recomendaria este banco a um amigo?". Um banco pode ter app intuitivo mas atendimento telefônico ruim — nesse caso, a experiência cai no canal mais fraco, prejudicando o CX geral.`,
+  exemplo:'Um banco com app intuitivo mas atendimento telefônico péssimo tem CX inconsistente — a experiência cai no canal mais frágil.',
+  dica:'Diferencie CSAT (satisfação pontual de uma interação) de NPS (lealdade geral à marca).' },
+
+{ id:'tratamento-reclamacoes', materia:'atendimento', titulo:'Tratamento de Reclamações',
+  resumo:`Toda reclamação bancária deve ser registrada, com prazo de resposta definido. O ideal é a resolução já no primeiro contato — métrica conhecida como FCR (First Contact Resolution) — evitando que o cliente precise retornar várias vezes para resolver o mesmo problema.
+
+Reclamações recorrentes sobre o mesmo tema indicam falha sistêmica, não apenas erro pontual do atendente. Por isso, o atendimento de qualidade investiga a causa raiz do problema, em vez de apenas reembolsar ou resolver superficialmente e seguir adiante.`,
+  exemplo:'Cliente reclama de cobrança indevida — o atendente deve investigar a causa raiz, não apenas reembolsar e seguir.',
+  dica:'FCR é uma métrica de eficiência muito citada em editais recentes de atendimento bancário.' },
 ];
 
 // ───────────────────────────────────────────
-// BANCO DE 50 QUESTÕES
+// BANCO DE 60 QUESTÕES
 // ───────────────────────────────────────────
 const QUESTIONS = [
 // ═══ CONHECIMENTOS BANCÁRIOS (20) ═══
 {id:'kb01', materia:'bancario', topico:'sfn', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'Sobre a estrutura do Sistema Financeiro Nacional (SFN), assinale a alternativa correta.',
  alternativas:['O Conselho Monetário Nacional (CMN) é responsável por fiscalizar diretamente as instituições financeiras.','O Banco Central do Brasil (Bacen) normatiza o SFN, enquanto o CMN apenas executa suas diretrizes.','A Comissão de Valores Mobiliários (CVM) fiscaliza o mercado de seguros e capitalização.','O CMN é o órgão normativo máximo do SFN, e o Bacen é responsável por fiscalizar as instituições financeiras.','A Susep fiscaliza os fundos de pensão (entidades de previdência complementar fechada).'],
- correta:3, comentario:'O CMN normatiza, não fiscaliza diretamente (elimina A). É o CMN quem normatiza, não o Bacen — a alternativa B inverte os papéis. CVM fiscaliza mercado de capitais, não seguros, que é atribuição da Susep (elimina C). Previc, não Susep, fiscaliza fundos de pensão (elimina E). A pegadinha clássica da Cesgranrio é justamente inverter quem normatiza e quem fiscaliza.'},
+ correta:3, comentario:'A alternativa D está correta: o CMN normatiza o SFN e o Bacen fiscaliza as instituições financeiras. A alternativa A é a pegadinha mais comum, pois inverte essa lógica ao dizer que o CMN fiscaliza diretamente; a B repete o erro trocando os papéis dos dois órgãos. CVM fiscaliza mercado de capitais, não seguros (atribuição da Susep, elimina C), e é a Previc, não a Susep, quem fiscaliza fundos de pensão fechados (elimina E). A Cesgranrio adora esse tipo de inversão de papéis entre os órgãos do SFN — leia sempre o verbo de cada alternativa: normatizar/fixar = CMN; fiscalizar/executar = Bacen/CVM/Susep/Previc.'},
 {id:'kb02', materia:'bancario', topico:'sfn', banca:'CEF', ano:2023, dificuldade:'facil',
  enunciado:'É correto afirmar que, no âmbito do Sistema Financeiro Nacional, o órgão responsável por autorizar e fiscalizar o funcionamento das instituições financeiras bancárias é:',
  alternativas:['CVM','Susep','Banco Central do Brasil','Previc','Conselho Monetário Nacional'],
- correta:2, comentario:'O Bacen autoriza e fiscaliza o funcionamento das instituições bancárias. CVM cuida do mercado de capitais, Susep de seguros, Previc de fundos de pensão fechados, e o CMN apenas normatiza, sem poder fiscalizador direto — pegadinha recorrente da FCC é colocar o CMN como "fiscalizador".'},
+ correta:2, comentario:'A alternativa C está correta: o Bacen autoriza e fiscaliza o funcionamento das instituições bancárias. CVM cuida do mercado de capitais, Susep de seguros, Previc de fundos de pensão fechados, e o CMN apenas normatiza, sem poder fiscalizador direto — a pegadinha recorrente da FCC nesse tema é colocar o CMN (alternativa E) como "fiscalizador", quando na verdade ele só normatiza.'},
 {id:'kb03', materia:'bancario', topico:'cmn-bacen', banca:'BB', ano:2024, dificuldade:'dificil',
  enunciado:'Em relação às atribuições do Banco Central do Brasil, é correto afirmar que:',
  alternativas:['o Bacen pode financiar diretamente o Tesouro Nacional em situações excepcionais de crise fiscal.','desde a Lei de Responsabilidade Fiscal, o Bacen está proibido de financiar o Tesouro Nacional via compra direta de títulos na emissão primária.','o Bacen é subordinado hierarquicamente ao CMN e não possui autonomia para executar a política monetária.','compete ao Bacen, e não ao Copom, definir a meta da taxa Selic.','o Bacen pode emitir moeda sem qualquer limite, desde que autorizado pelo Ministério da Fazenda.'],
- correta:1, comentario:'Desde a LRF (2000) o Bacen não pode financiar o Tesouro, nem em crises (elimina A, a pegadinha mais comum: criar uma "exceção" que não existe). O Copom, colegiado interno do próprio Bacen, define a Selic (elimina D, que separa Bacen e Copom como entidades diferentes).'},
+ correta:1, comentario:'A alternativa B está correta: desde a LRF (2000), reforçada pela autonomia do Bacen (LC 179/2021), a instituição está proibida de financiar o Tesouro comprando títulos diretamente na emissão primária. A alternativa A é a pegadinha clássica — cria uma "exceção para crises" que não existe na regra; sempre que uma alternativa disser "exceto em situação excepcional", desconfie. A alternativa C erra ao tratar o Bacen como sem autonomia, e a D separa Bacen e Copom como entidades diferentes, quando o Copom é colegiado interno do próprio Bacen. A Cesgranrio gosta de testar esse tipo de "exceção inventada" em questões sobre autonomia do Bacen.'},
 {id:'kb04', materia:'bancario', topico:'cmn-bacen', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'O Conselho Monetário Nacional (CMN) é composto por:',
  alternativas:['Presidente do Bacen, Presidente da CVM e Ministro da Fazenda.','Ministro da Fazenda, Ministro do Planejamento e Presidente do Banco Central.','Apenas o Ministro da Fazenda e o Presidente do Banco Central.','Presidente da República, Ministro da Fazenda e Presidente do Bacen.','Diretores de todos os bancos múltiplos autorizados a funcionar no país.'],
- correta:1, comentario:'O CMN é formado pelo Ministro da Fazenda (presidente do conselho), Ministro do Planejamento e Orçamento e presidente do Bacen. Pegadinha: trocar um dos três membros por CVM ou outro órgão que não compõe o CMN.'},
+ correta:1, comentario:'A alternativa B está correta: o CMN é formado pelo Ministro da Fazenda (que o preside), pelo Ministro do Planejamento e Orçamento e pelo presidente do Banco Central — não inclui CVM, Presidência da República nem diretores de bancos. A pegadinha mais comum da FCC nesse tema é substituir um dos três membros por outro órgão plausível (como a CVM na alternativa A), testando se o candidato memorizou a composição exata.'},
 {id:'kb05', materia:'bancario', topico:'tipos-bancos', banca:'BB', ano:2024, dificuldade:'facil',
  enunciado:'O tipo de instituição bancária que NÃO pode captar depósitos à vista nem manter contas correntes movimentáveis por cheque é o banco:',
  alternativas:['comercial','múltiplo com carteira comercial','de investimento','público federal','cooperativo de crédito'],
- correta:2, comentario:'Banco de investimento não capta depósito à vista nem mantém conta corrente — atua em operações de médio/longo prazo como underwriting e fusões e aquisições. Pegadinha: confundir com banco múltiplo, que pode ter carteira comercial dentro da mesma instituição.'},
+ correta:2, comentario:'A alternativa C está correta: banco de investimento não pode captar depósito à vista nem manter conta corrente movimentável por cheque, atuando em operações de médio/longo prazo como underwriting e fusões e aquisições. A pegadinha da alternativa B é confundir banco de investimento com banco múltiplo com carteira comercial — este último pode, sim, manter conta corrente, pois reúne carteiras diferentes na mesma instituição. A Cesgranrio costuma testar exatamente essa fronteira entre os tipos de banco.'},
 {id:'kb06', materia:'bancario', topico:'tipos-bancos', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'Um banco que reúne, em um único CNPJ, carteiras comercial e de investimento, sendo a contabilidade segregada por carteira, é classificado como banco:',
  alternativas:['de desenvolvimento','de investimento puro','múltiplo','cooperativo','comercial puro'],
- correta:2, comentario:'Banco múltiplo reúne duas ou mais carteiras (sendo uma obrigatoriamente comercial ou de investimento) em um único CNPJ com contabilidade segregada — é o modelo do BB e da Caixa.'},
+ correta:2, comentario:'A alternativa C está correta: banco múltiplo reúne duas ou mais carteiras (sendo uma obrigatoriamente comercial ou de investimento) em um único CNPJ, com contabilidade segregada por carteira — é o modelo do BB e da Caixa. A pegadinha da FCC nesse tipo de questão é oferecer "banco de desenvolvimento" ou "cooperativo" como distratores, que descrevem instituições com finalidade muito mais restrita do que o banco múltiplo.'},
 {id:'kb07', materia:'bancario', topico:'op-ativas-passivas', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'Assinale a alternativa que apresenta corretamente uma operação PASSIVA de um banco comercial:',
  alternativas:['Empréstimo pessoal concedido a um cliente.','Cheque especial utilizado pelo correntista.','Emissão de um CDB para captação de recursos.','Financiamento de veículo.','Desconto de duplicatas.'],
- correta:2, comentario:'CDB é captação de recursos — o banco assume uma dívida com o investidor (operação passiva). As demais (empréstimo, cheque especial, financiamento, desconto de duplicatas) são operações ativas, em que o banco concede crédito e se torna credor.'},
+ correta:2, comentario:'A alternativa C está correta: emitir um CDB é operação passiva, pois o banco capta recursos do investidor e assume uma dívida com ele. As demais (empréstimo, cheque especial, financiamento, desconto de duplicatas) são operações ativas, em que o banco concede crédito e se torna credor — a pegadinha clássica da Cesgranrio é misturar itens ativos e passivos na mesma lista, testando se o candidato sabe identificar de qual lado do balanço cada operação está.'},
 {id:'kb08', materia:'bancario', topico:'op-ativas-passivas', banca:'CEF', ano:2023, dificuldade:'facil',
  enunciado:'TED, PIX e cobrança bancária são exemplos de operações bancárias classificadas como:',
  alternativas:['ativas','passivas','acessórias (de serviços)','de tesouraria','de câmbio'],
- correta:2, comentario:'Essas operações não envolvem captação nem concessão de crédito, mas prestação de serviços remunerados por tarifa — por isso são chamadas de operações acessórias ou de serviços.'},
+ correta:2, comentario:'A alternativa C está correta: TED, PIX e cobrança bancária são serviços remunerados por tarifa, sem envolver captação (passiva) nem concessão de crédito (ativa) — por isso são operações acessórias. A FCC costuma incluir esse tipo de questão para verificar se o candidato sabe que nem toda operação bancária é ativa ou passiva; muitas são apenas prestação de serviço.'},
 {id:'kb09', materia:'bancario', topico:'produtos-bancarios', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'Sobre o Fundo Garantidor de Créditos (FGC), é correto afirmar que:',
  alternativas:['garante investimentos em ações negociadas na B3.','garante até R$ 250.000 por CPF/CNPJ e por instituição (conglomerado), incluindo CDB, RDB, LCI e LCA.','garante valores ilimitados em poupança.','não cobre produtos como LCI e LCA, apenas poupança.','é administrado diretamente pelo Banco Central.'],
- correta:1, comentario:'O FGC garante até R$250.000 por CPF/CNPJ por instituição financeira, abrangendo poupança, CDB, RDB, LCI, LCA, entre outros — não cobre ações ou fundos de investimento, e não é administrado pelo Bacen, e sim por entidade privada sem fins lucrativos.'},
+ correta:1, comentario:'A alternativa B está correta: o FGC garante até R$250.000 por CPF/CNPJ por instituição (conglomerado), cobrindo poupança, CDB, RDB, LCI e LCA, entre outros. A pegadinha da alternativa A é incluir ações da B3 como produto garantido — o FGC nunca cobre renda variável. A Cesgranrio também gosta de testar quem administra o fundo (entidade privada sem fins lucrativos, não o Bacen), o que elimina a alternativa E.'},
 {id:'kb10', materia:'bancario', topico:'produtos-bancarios', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'A principal diferença entre CDB e RDB está no fato de que:',
  alternativas:['o RDB pode ser negociado e transferido a terceiros antes do vencimento, e o CDB não.','o CDB pode ser negociado e transferido a terceiros antes do vencimento, e o RDB não.','apenas o RDB conta com garantia do FGC.','o CDB é exclusivo para pessoas jurídicas.','ambos não podem ser resgatados antes do vencimento, em nenhuma hipótese.'],
- correta:1, comentario:'O CDB é negociável e transferível; o RDB não pode ser negociado/transferido a terceiros antes do vencimento. Ambos contam com garantia do FGC dentro do limite de R$250.000 — a pegadinha troca qual dos dois é negociável.'},
+ correta:1, comentario:'A alternativa B está correta: o CDB pode ser negociado e transferido a terceiros antes do vencimento, enquanto o RDB não pode. A pegadinha clássica da FCC é inverter exatamente essa característica entre os dois títulos (como faz a alternativa A) — memorize: CDB = Certificado (negociável); RDB = Recibo (não negociável, nominativo e intransferível). Ambos contam com garantia do FGC dentro do limite de R$250.000.'},
 {id:'kb11', materia:'bancario', topico:'credito-financiamento', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'O crédito consignado costuma apresentar taxas de juros menores que o crédito pessoal comum porque:',
  alternativas:['é exclusivo para servidores públicos.','tem prazo máximo de 12 meses.','a parcela é descontada diretamente da folha de pagamento ou benefício, reduzindo o risco de inadimplência.','não é fiscalizado pelo Bacen.','é sempre pós-fixado pela Selic.'],
- correta:2, comentario:'O desconto direto em folha/benefício reduz significativamente o risco de inadimplência para a instituição, permitindo taxas menores. O consignado está disponível também a aposentados/pensionistas do INSS e trabalhadores CLT, não só a servidores públicos — pegadinha da alternativa A.'},
+ correta:2, comentario:'A alternativa C está correta: o desconto direto em folha de pagamento ou benefício reduz fortemente o risco de inadimplência, permitindo taxas menores no consignado. A pegadinha da alternativa A é restringir o consignado a servidores públicos, quando aposentados/pensionistas do INSS e até trabalhadores CLT também têm acesso — a Cesgranrio costuma testar exatamente essa abrangência do público elegível.'},
 {id:'kb12', materia:'bancario', topico:'cambio', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'A taxa PTAX, divulgada diariamente pelo Banco Central, é:',
  alternativas:['a taxa fixa de câmbio definida pelo governo para todas as operações bancárias.','a taxa de câmbio média calculada com base nas operações interbancárias de dólar, usada como referência oficial.','a taxa cobrada pelas casas de câmbio ao cliente final, sem spread.','exclusiva para operações de exportação.','reajustada apenas uma vez por mês.'],
- correta:1, comentario:'A PTAX é a taxa média das operações interbancárias de dólar, divulgada pelo Bacen como referência oficial — não é a taxa final cobrada ao cliente, que inclui spread da instituição (pegadinha da alternativa C).'},
+ correta:1, comentario:'A alternativa B está correta: a PTAX é a taxa média calculada com base nas operações interbancárias de dólar, servindo de referência oficial do Bacen. A pegadinha da alternativa C é dizer que essa seria a taxa cobrada ao cliente final "sem spread" — na prática, o cliente sempre paga uma taxa de balcão que inclui o spread da instituição, distinta da PTAX. A FCC adora separar a taxa de referência da taxa final praticada.'},
 {id:'kb13', materia:'bancario', topico:'meios-pagamento', banca:'BB', ano:2024, dificuldade:'facil',
  enunciado:'Em relação ao PIX, é correto afirmar que:',
  alternativas:['é gratuito para pessoas físicas e jurídicas, sem exceção.','funciona apenas em horário comercial bancário.','é gratuito para pessoas físicas, podendo haver cobrança de tarifa para pessoas jurídicas.','substituiu completamente o boleto bancário, que foi extinto.','tem valor mínimo de transação de R$3.000.'],
- correta:2, comentario:'A gratuidade garantida pela regulação do Bacen vale apenas para pessoas físicas; instituições podem cobrar tarifa de pessoas jurídicas. O PIX funciona 24h/7 dias, e o boleto continua em uso normalmente — eliminando as demais alternativas.'},
+ correta:2, comentario:'A alternativa C está correta: a gratuidade do PIX garantida pelo Bacen vale apenas para pessoas físicas; instituições podem cobrar tarifa de pessoas jurídicas. A pegadinha da alternativa A é generalizar a gratuidade "sem exceção" — a Cesgranrio frequentemente testa esse detalhe de PF x PJ nas regras do PIX. O PIX funciona 24h/7 dias, e o boleto continua em uso normalmente, eliminando as demais alternativas.'},
 {id:'kb14', materia:'bancario', topico:'meios-pagamento', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'Quanto às diferenças entre TED e DOC, é correto afirmar que:',
  alternativas:['o DOC tem liquidação mais rápida que a TED.','a TED é liquidada no mesmo dia dentro do horário bancário, enquanto o DOC, hoje em desuso, era compensado em D+1.','ambos foram extintos pelo Bacen em 2020.','o DOC não tem limite de valor, e a TED sim.','a TED só pode ser feita entre contas do mesmo banco.'],
- correta:1, comentario:'A TED tem liquidação no mesmo dia útil dentro do horário bancário; o DOC, hoje praticamente em desuso (substituído pelo PIX), tinha compensação em D+1.'},
+ correta:1, comentario:'A alternativa B está correta: a TED é liquidada no mesmo dia útil dentro do horário bancário, enquanto o DOC, hoje em desuso e substituído pelo PIX, tinha compensação em D+1. A pegadinha da alternativa A inverte essa velocidade, dizendo que o DOC seria mais rápido — fique atento sempre que a banca tentar inverter qual meio de pagamento é mais rápido.'},
 {id:'kb15', materia:'bancario', topico:'open-finance', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'Sobre o Open Finance no Brasil, é correto afirmar que:',
  alternativas:['o consentimento do cliente para compartilhamento de dados é permanente e irrevogável.','o consentimento tem validade de até 12 meses e pode ser revogado a qualquer momento pelo cliente.','é regulado exclusivamente pela CVM, sem participação do Bacen.','só é aplicável a dados de conta corrente, não abrangendo investimentos.','é obrigatório que o cliente compartilhe todos os seus dados com qualquer instituição que solicitar.'],
- correta:1, comentario:'O consentimento tem prazo máximo de 12 meses, revogável a qualquer momento pelo próprio cliente, que decide o que, com quem e por quanto tempo compartilhar seus dados.'},
+ correta:1, comentario:'A alternativa B está correta: o consentimento no Open Finance tem validade de até 12 meses e pode ser revogado pelo cliente em qualquer momento. A pegadinha da alternativa A é dizer que o consentimento seria "permanente e irrevogável" — a Cesgranrio gosta de testar esse prazo máximo e a possibilidade de revogação a qualquer momento, pontos centrais da regulação.'},
 {id:'kb16', materia:'bancario', topico:'lavagem-dinheiro', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'De acordo com as normas de prevenção à lavagem de dinheiro, operações em espécie iguais ou superiores a determinado valor devem ser comunicadas ao COAF independentemente de parecerem suspeitas. Esse valor é:',
  alternativas:['R$ 2.000','R$ 5.000','R$ 10.000','R$ 50.000','R$ 100.000'],
- correta:2, comentario:'Operações em espécie a partir de R$10.000 (ou equivalente em moeda estrangeira) geram comunicação objetiva e automática ao COAF, independentemente de qualquer suspeita adicional.'},
+ correta:2, comentario:'A alternativa C está correta: operações em espécie iguais ou superiores a R$10.000 geram comunicação objetiva e automática ao COAF, independentemente de suspeita. A pegadinha da FCC é variar esse valor entre as alternativas (R$2.000, R$5.000, R$50.000) para verificar se o candidato memorizou o limite exato — vale notar que essa comunicação objetiva é diferente da comunicação subjetiva, feita quando há suspeita, independentemente do valor.'},
 {id:'kb17', materia:'bancario', topico:'lavagem-dinheiro', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'O COAF (Conselho de Controle de Atividades Financeiras), atualmente vinculado ao Banco Central, tem como principal função:',
  alternativas:['conceder empréstimos subsidiados a instituições financeiras em dificuldade.','receber, analisar e disseminar informações sobre operações financeiras suspeitas de lavagem de dinheiro.','fiscalizar exclusivamente operações de câmbio.','definir a taxa Selic.','autorizar a abertura de novos bancos no país.'],
- correta:1, comentario:'O COAF é o órgão responsável por receber, analisar e disseminar informações sobre operações suspeitas comunicadas pelas instituições financeiras, no âmbito da prevenção à lavagem de dinheiro.'},
+ correta:1, comentario:'A alternativa B está correta: o COAF recebe, analisa e dissemina informações sobre operações suspeitas de lavagem de dinheiro comunicadas pelas instituições financeiras. A pegadinha da alternativa A é atribuir ao COAF uma função de crédito/socorro financeiro, que não tem relação com seu papel de inteligência financeira — a Cesgranrio gosta de testar se o candidato confunde o COAF com órgãos de fomento ou socorro a instituições.'},
 {id:'kb18', materia:'bancario', topico:'basileia-riscos', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'O risco de uma instituição financeira não conseguir honrar suas obrigações de curto prazo por falta de caixa disponível, ainda que seja solvente no longo prazo, é classificado como risco de:',
  alternativas:['crédito','mercado','operacional','liquidez','câmbio'],
- correta:3, comentario:'Risco de liquidez é justamente a incapacidade de honrar obrigações de curto prazo por falta de caixa, mesmo que a instituição seja solvente (tenha patrimônio suficiente) no longo prazo — não deve ser confundido com risco de crédito (inadimplência de terceiros).'},
+ correta:3, comentario:'A alternativa D está correta: risco de liquidez é a incapacidade de honrar obrigações de curto prazo por falta de caixa, mesmo com solvência no longo prazo. A pegadinha da FCC é colocar "risco de crédito" como distrator nessa mesma descrição — risco de crédito trata da inadimplência de terceiros, não da própria falta de caixa do banco. Fixe: crédito=inadimplência; mercado=variação de preço; operacional=falha interna/fraude; liquidez=falta de caixa.'},
 {id:'kb19', materia:'bancario', topico:'seguros-previdencia', banca:'BB', ano:2024, dificuldade:'dificil',
  enunciado:'Um cliente que faz declaração simplificada do Imposto de Renda e busca um plano de previdência complementar para acumular patrimônio no longo prazo deve, em princípio, ser orientado a considerar o:',
  alternativas:['PGBL, pois permite deduzir as contribuições do IR.','VGBL, pois não há benefício de dedução para quem faz declaração simplificada, e o IR no resgate incide só sobre os rendimentos.','PGBL, pois o IR no resgate incide apenas sobre os rendimentos.','VGBL, pois permite deduzir até 12% da renda bruta anual.','Tesouro Direto, pois é o único produto isento de IR.'],
- correta:1, comentario:'PGBL só compensa para quem usa declaração completa (pode abater até 12% da renda bruta). Quem faz declaração simplificada não tem esse benefício, então o VGBL é mais indicado, pois no resgate o IR incide só sobre os rendimentos, não sobre o valor total aportado.'},
+ correta:1, comentario:'A alternativa B está correta: quem faz declaração simplificada não tem benefício de dedução, então o VGBL é mais indicado, pois no resgate o IR incide só sobre os rendimentos. A pegadinha clássica (alternativas A e D) é trocar qual dos dois planos permite a dedução de IR — é o contrário do que muita gente intuitivamente pensa. PGBL = Pode abater (mas exige declaração completa); VGBL = tributa só o rendimento no resgate. A Cesgranrio adora essa inversão.'},
 {id:'kb20', materia:'bancario', topico:'seguros-previdencia', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'Na tributação dos planos PGBL e VGBL, a tabela regressiva de Imposto de Renda é mais vantajosa para investidores que:',
  alternativas:['pretendem resgatar o valor em poucos meses.','pretendem manter o investimento por muitos anos, pois a alíquota cai com o tempo, podendo chegar a 10%.','têm renda isenta de IR.','optam pela tabela progressiva simultaneamente.','fazem aportes mensais inferiores a R$100.'],
- correta:1, comentario:'Na tabela regressiva, a alíquota de IR diminui conforme o tempo de permanência do investimento aumenta, variando de 35% (curto prazo) a 10% (mais de 10 anos) — por isso é mais vantajosa para quem pensa em longo prazo.'},
+ correta:1, comentario:'A alternativa B está correta: na tabela regressiva, a alíquota de IR cai conforme aumenta o tempo de permanência do investimento, podendo chegar a 10% após mais de 10 anos. A pegadinha da alternativa A inverte a lógica, sugerindo a regressiva para resgates rápidos, quando nesse caso a alíquota seria a mais alta (35%) — a FCC gosta de testar se o candidato entende que "regressiva" significa que a alíquota diminui com o tempo, não com o valor investido.'},
 
 // ═══ VENDAS E NEGOCIAÇÃO (15) ═══
 {id:'vd01', materia:'vendas', topico:'fund-vendas', banca:'BB', ano:2024, dificuldade:'facil',
  enunciado:'A venda consultiva no setor bancário se caracteriza por:',
  alternativas:['oferecer o produto de maior rentabilidade para o banco, independentemente do perfil do cliente.','investigar as necessidades reais do cliente antes de recomendar qualquer produto.','fechar a venda o mais rápido possível, sem etapas de diagnóstico.','ser aplicada apenas a clientes de alta renda.','dispensar a análise de suitability.'],
- correta:1, comentario:'A venda consultiva prioriza investigar as necessidades reais do cliente antes de qualquer oferta, atuando como um consultor financeiro — é o modelo recomendado e mais cobrado nas provas atuais.'},
+ correta:1, comentario:'A alternativa B está correta: a venda consultiva investiga as necessidades reais do cliente antes de qualquer recomendação, atuando como um consultor financeiro. A pegadinha da alternativa A é descrever a venda por impulso/transacional (focada na rentabilidade do banco) como se fosse prática recomendada — a Cesgranrio sempre valoriza a postura consultiva, nunca a venda guiada apenas pela meta comercial.'},
 {id:'vd02', materia:'vendas', topico:'fund-vendas', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'A venda por impulso (transacional), quando comparada à venda consultiva, tende a:',
  alternativas:['gerar maior fidelização de clientes no longo prazo.','reduzir reclamações e cancelamentos de produtos.','gerar mais insatisfação e cancelamentos, por não investigar a real necessidade do cliente.','ser a prática recomendada pelos bancos públicos atualmente.','eliminar o risco de inadequação de produto (suitability).'],
- correta:2, comentario:'A venda por impulso, ao não investigar a necessidade real do cliente, tende a gerar insatisfação e cancelamentos — por isso vem sendo cada vez mais desencorajada em favor da venda consultiva.'},
+ correta:2, comentario:'A alternativa C está correta: a venda por impulso, por não investigar a necessidade real do cliente, tende a gerar mais insatisfação e cancelamentos. A pegadinha da alternativa A é afirmar o contrário, sugerindo maior fidelização — a FCC gosta de inverter o resultado esperado de cada tipo de venda para testar se o candidato entende a lógica por trás da venda consultiva.'},
 {id:'vd03', materia:'vendas', topico:'perfil-clientes', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'O segmento de relacionamento do Banco do Brasil voltado a clientes de alta renda, com gerente dedicado e benefícios exclusivos, é denominado:',
  alternativas:['BB Giro','BB Estilo','BB Popular','BB Simples','BB Conta Fácil'],
- correta:1, comentario:'O BB Estilo é a linha de relacionamento do Banco do Brasil para clientes de alta renda/investimentos, com atendimento dedicado — equivalente, na Caixa, ao Caixa Personalité.'},
+ correta:1, comentario:'A alternativa B está correta: o BB Estilo é a linha de relacionamento do Banco do Brasil para clientes de alta renda, com gerente dedicado — equivalente, na Caixa, ao Caixa Personalité. A pegadinha aqui é de memorização de nomenclatura: a Cesgranrio gosta de trocar o nome real da linha de relacionamento por nomes plausíveis (como "BB Giro" ou "BB Simples", que são linhas de crédito, não de relacionamento de alta renda).'},
 {id:'vd04', materia:'vendas', topico:'perfil-clientes', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'Um cliente identificado, pelo questionário de Análise de Perfil do Investidor (API), como conservador deve receber recomendações de produtos que:',
  alternativas:['priorizem alta rentabilidade, mesmo com volatilidade elevada.','priorizem segurança e baixa exposição a perdas.','sejam exclusivamente fundos de ações internacionais.','ignorem o resultado do questionário, priorizando a meta comercial do gerente.','sejam sempre de longuíssimo prazo, sem considerar liquidez.'],
- correta:1, comentario:'O perfil conservador prioriza segurança e baixa tolerância a perdas — recomendar produtos de alta volatilidade a esse perfil viola o princípio de suitability, exigido pela regulação.'},
+ correta:1, comentario:'A alternativa B está correta: o cliente conservador, identificado pela API, deve receber recomendações que priorizem segurança e baixa exposição a perdas. A pegadinha da alternativa A é oferecer um produto de alta volatilidade como "correto" para esse perfil — isso viola o princípio de suitability, e a FCC frequentemente monta esse tipo de questão para verificar se o candidato identifica a inadequação entre perfil e produto.'},
 {id:'vd05', materia:'vendas', topico:'abordagem', banca:'BB', ano:2024, dificuldade:'facil',
  enunciado:'A técnica de construir uma conexão de confiança e empatia com o cliente no início do atendimento, antes de apresentar qualquer produto, é conhecida como:',
  alternativas:['cross-sell','rapport','spin selling','follow-up','suitability'],
- correta:1, comentario:'Rapport é a técnica de gerar conexão de confiança e empatia genuína com o cliente, normalmente através de escuta atenta e linguagem corporal, antes de qualquer oferta de produto.'},
+ correta:1, comentario:'A alternativa B está correta: rapport é a técnica de gerar conexão de confiança e empatia com o cliente antes de qualquer oferta de produto. A pegadinha aqui é confundir rapport com técnicas de fechamento, como cross-sell ou SPIN selling, que ocorrem em etapas posteriores do atendimento — a Cesgranrio gosta de testar a ordem das etapas do atendimento consultivo.'},
 {id:'vd06', materia:'vendas', topico:'abordagem', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'Em um atendimento bancário consultivo, a sequência lógica recomendada é:',
  alternativas:['apresentação do produto → rapport → fechamento.','rapport → escuta ativa/diagnóstico → apresentação de solução.','fechamento → escuta ativa → rapport.','apresentação do produto → fechamento → diagnóstico.','diagnóstico → fechamento → rapport.'],
- correta:1, comentario:'A sequência consultiva correta é: criar conexão (rapport) → investigar necessidades (escuta ativa/diagnóstico) → só então apresentar a solução personalizada. Pular etapas é um erro comum cobrado em prova.'},
+ correta:1, comentario:'A alternativa B está correta: a sequência consultiva recomendada é rapport → escuta ativa/diagnóstico → apresentação de solução. A pegadinha das demais alternativas é inverter essa ordem, colocando a apresentação do produto ou o fechamento antes do diagnóstico — a FCC adora montar sequências embaralhadas para verificar se o candidato memorizou a ordem lógica correta.'},
 {id:'vd07', materia:'vendas', topico:'identificacao-necessidades', banca:'BB', ano:2024, dificuldade:'dificil',
  enunciado:'Na técnica SPIN Selling, a pergunta "e se você precisasse de um valor alto de repente, sem nenhuma reserva, o que aconteceria?" se classifica como uma pergunta de:',
  alternativas:['Situação','Problema','Implicação','Necessidade de solução','Fechamento'],
- correta:2, comentario:'Perguntas de Implicação ampliam a percepção do cliente sobre as consequências do problema não resolvido — são as que mais geram urgência genuína para a decisão.'},
+ correta:2, comentario:'A alternativa C está correta: perguntas de Implicação ampliam a percepção do cliente sobre as consequências do problema, sendo as que mais geram urgência genuína. A pegadinha da alternativa A é classificar essa pergunta como "Situação", quando perguntas de situação são apenas descritivas (ex: "como você organiza sua reserva hoje?"), sem explorar consequências — a Cesgranrio gosta de testar a diferença fina entre as quatro letras do SPIN.'},
 {id:'vd08', materia:'vendas', topico:'identificacao-necessidades', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'No SPIN Selling, a sigla representa, respectivamente, as etapas:',
  alternativas:['Situação, Problema, Implicação, Necessidade de solução.','Solução, Problema, Investigação, Necessidade.','Situação, Produto, Implicação, Negociação.','Spin, Pitch, Interesse, Negociação.','Situação, Persuasão, Implicação, Necessidade.'],
- correta:0, comentario:'SPIN é o acrônimo de Situação, Problema, Implicação e Necessidade de solução — quatro tipos de perguntas sequenciais que conduzem o cliente a verbalizar sua própria necessidade.'},
+ correta:0, comentario:'A alternativa A está correta: SPIN é o acrônimo de Situação, Problema, Implicação e Necessidade de solução. A pegadinha das demais alternativas é trocar uma ou mais palavras por termos parecidos mas incorretos (como "Persuasão" ou "Negociação") — a FCC costuma testar a memorização exata do acrônimo, não apenas a ideia geral da técnica.'},
 {id:'vd09', materia:'vendas', topico:'objecoes', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'Diante da objeção "a taxa desse banco está muito alta", a conduta mais adequada do gerente é:',
  alternativas:['contradizer o cliente imediatamente, afirmando que ele está enganado.','ignorar o comentário e seguir para o fechamento.','investigar o que exatamente o cliente está comparando e apresentar o conjunto de benefícios da oferta.','oferecer um desconto sem entender o motivo da objeção.','encerrar o atendimento, já que a objeção indica desinteresse definitivo.'],
- correta:2, comentario:'A técnica correta é investigar o motivo real da objeção antes de responder, sem contradizer o cliente diretamente, e então apresentar argumentos/benefícios relevantes à comparação que ele está fazendo.'},
+ correta:2, comentario:'A alternativa C está correta: a conduta adequada diante de uma objeção de preço é investigar o que o cliente está comparando e apresentar o conjunto de benefícios da oferta. A pegadinha da alternativa A é sugerir contradizer o cliente diretamente, o que gera resistência — a Cesgranrio sempre privilegia a postura de validar e investigar antes de responder a uma objeção.'},
 {id:'vd10', materia:'vendas', topico:'objecoes', banca:'CEF', ano:2023, dificuldade:'facil',
  enunciado:'Uma objeção apresentada pelo cliente durante o atendimento bancário deve ser interpretada, na maioria das vezes, como:',
  alternativas:['uma recusa definitiva e irreversível.','um pedido de mais informação ou esclarecimento de dúvida.','um sinal de que o atendimento deve ser encerrado.','uma ofensa pessoal ao atendente.','prova de que o cliente não tem perfil para nenhum produto do banco.'],
- correta:1, comentario:'Na maioria dos casos, a objeção esconde uma dúvida não esclarecida ou pedido de mais informação — não deve ser tratada como recusa definitiva.'},
+ correta:1, comentario:'A alternativa B está correta: na maioria das vezes, a objeção esconde um pedido de mais informação, não uma recusa definitiva. A pegadinha da alternativa A é tratá-la como "recusa irreversível", levando a um encerramento precoce do atendimento — a FCC gosta de testar se o candidato reconhece a objeção como oportunidade de esclarecimento, não como sinal de desistência do cliente.'},
 {id:'vd11', materia:'vendas', topico:'fechamento-posvenda', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'A técnica de "fechamento alternativo" consiste em:',
  alternativas:['perguntar diretamente "você quer fechar ou não?".','oferecer ao cliente duas opções dentro do que já foi acordado como positivo, como "prefere começar com R$200 ou R$300 de aporte mensal?".','insistir repetidamente até o cliente concordar.','aplicar descontos sucessivos até o cliente aceitar.','aguardar que o cliente tome a iniciativa de fechar, sem qualquer condução.'],
- correta:1, comentario:'O fechamento alternativo direciona a decisão do cliente para "qual opção escolher", evitando a pergunta binária que facilita uma resposta negativa.'},
+ correta:1, comentario:'A alternativa B está correta: o fechamento alternativo oferece duas opções já positivas (ex: "R$200 ou R$300 de aporte?"), direcionando a decisão para "qual escolher" em vez de "se vai fechar". A pegadinha da alternativa A é descrever a pergunta binária direta como sendo o fechamento alternativo — a Cesgranrio gosta de confundir as duas técnicas, que parecem similares mas têm lógicas opostas.'},
 {id:'vd12', materia:'vendas', topico:'fechamento-posvenda', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'De acordo com a literatura de gestão comercial frequentemente citada em concursos bancários, conquistar um cliente novo custa, em média:',
  alternativas:['o mesmo que fidelizar um cliente existente.','cerca de 2 vezes mais que fidelizar um cliente existente.','cerca de 5 vezes mais que fidelizar um cliente existente.','cerca de 10 vezes menos que fidelizar um cliente existente.','é sempre mais barato que reter um cliente já existente.'],
- correta:2, comentario:'O dado mais citado na literatura de vendas e gestão comercial é que adquirir um cliente novo custa, em média, cerca de 5 vezes mais do que fidelizar um cliente já existente.'},
+ correta:2, comentario:'A alternativa C está correta: o dado mais citado na literatura de gestão comercial é que adquirir um cliente novo custa, em média, cerca de 5 vezes mais do que fidelizar um cliente existente. A pegadinha das demais alternativas é alterar esse múltiplo (2x, 10x) — a FCC costuma testar a memorização exata desse número em questões sobre marketing de relacionamento.'},
 {id:'vd13', materia:'vendas', topico:'crm-relacionamento', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'No cálculo do NPS (Net Promoter Score), são considerados "detratores" os clientes que atribuem nota:',
  alternativas:['de 0 a 6','de 7 a 8','de 9 a 10','apenas nota 0','de 5 a 7'],
- correta:0, comentario:'No NPS, notas de 0 a 6 são detratores, notas 7-8 são neutros, e notas 9-10 são promotores. O NPS final é calculado por %promotores − %detratores.'},
+ correta:0, comentario:'A alternativa A está correta: no NPS, notas de 0 a 6 são consideradas detratoras. A pegadinha das demais alternativas é deslocar essa faixa (7-8, 9-10) — a Cesgranrio sempre testa as faixas exatas de promotores (9-10), neutros (7-8) e detratores (0-6), que costumam ser embaralhadas entre as opções. O NPS final é calculado por %promotores − %detratores.'},
 {id:'vd14', materia:'vendas', topico:'crm-relacionamento', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'Em uma pesquisa de NPS realizada por um banco, 60% dos clientes deram notas 9-10, 25% deram notas 7-8 e 15% deram notas de 0 a 6. O NPS resultante é:',
  alternativas:['15','35','45','60','85'],
- correta:2, comentario:'NPS = % promotores − % detratores = 60% − 15% = 45. Os neutros (25%) não entram no cálculo final, apenas na composição dos 100%.'},
+ correta:2, comentario:'A alternativa C está correta: NPS = % promotores − % detratores = 60% − 15% = 45, sem contar os neutros (25%) no cálculo final. A pegadinha mais comum nesse tipo de questão é somar os neutros ao cálculo ou inverter promotores e detratores — a FCC adora questões de cálculo direto do NPS para testar se o candidato sabe a fórmula de cor.'},
 {id:'vd15', materia:'vendas', topico:'etica-compliance', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'Um gerente que condiciona a liberação de um financiamento imobiliário à compra obrigatória de um seguro de vida específico do banco está praticando:',
  alternativas:['cross-sell recomendado pelas boas práticas de suitability.','venda casada, prática ilegal vedada pelo Código de Defesa do Consumidor.','fechamento alternativo.','escuta ativa aplicada corretamente.','política de relacionamento de longo prazo, plenamente lícita.'],
- correta:1, comentario:'Condicionar a venda de um produto à aquisição obrigatória de outro é venda casada, prática expressamente vedada pelo CDC (art. 39, I) e por normas do Bacen, independentemente de ser apresentada como "vantagem" ao cliente.'},
+ correta:1, comentario:'A alternativa B está correta: condicionar a liberação de um financiamento à compra obrigatória de um seguro específico é venda casada, prática vedada pelo CDC (art. 39, I) e por normas do Bacen. A pegadinha da alternativa A é chamar essa prática de "cross-sell recomendado", disfarçando uma prática ilegal de boa prática comercial — a Cesgranrio gosta de testar exatamente essa linha entre cross-sell legítimo e venda casada.'},
 
 // ═══ ATUALIDADES DO MERCADO FINANCEIRO (15) ═══
 {id:'at01', materia:'atualidades', topico:'selic-copom', banca:'BB', ano:2024, dificuldade:'facil',
  enunciado:'O Comitê de Política Monetária (Copom) do Banco Central se reúne, ao longo do ano, em:',
  alternativas:['4 reuniões','6 reuniões','8 reuniões','12 reuniões','24 reuniões'],
- correta:2, comentario:'O Copom realiza 8 reuniões ordinárias por ano, com intervalo de aproximadamente 45 dias entre elas, para decidir a meta da taxa Selic.'},
+ correta:2, comentario:'A alternativa C está correta: o Copom realiza 8 reuniões ordinárias por ano, com intervalo de aproximadamente 45 dias entre elas. A pegadinha das demais alternativas é trocar esse número (6, 12) — a Cesgranrio costuma testar esse dado numérico exato em questões sobre política monetária.'},
 {id:'at02', materia:'atualidades', topico:'selic-copom', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'Quando a inflação está em trajetória de alta e ameaça superar a meta estabelecida, a reação esperada do Copom é:',
  alternativas:['reduzir a taxa Selic, para estimular o consumo.','elevar a taxa Selic, para desestimular o consumo e conter a inflação.','manter a Selic inalterada por determinação do CMN.','eliminar a meta de inflação.','intervir diretamente no mercado de câmbio, sem alterar juros.'],
- correta:1, comentario:'Para conter a inflação em alta, o Copom tende a elevar a Selic, encarecendo o crédito e desestimulando o consumo, reduzindo a pressão sobre os preços.'},
+ correta:1, comentario:'A alternativa B está correta: diante de inflação em alta, o Copom tende a elevar a Selic para desestimular o consumo e conter a pressão sobre os preços. A pegadinha da alternativa A é sugerir o movimento contrário (reduzir a Selic), invertendo a lógica da política monetária contracionista — a FCC gosta de testar se o candidato entende a relação direta entre inflação alta e juros mais altos.'},
 {id:'at03', materia:'atualidades', topico:'selic-copom', banca:'BB', ano:2024, dificuldade:'dificil',
  enunciado:'A taxa Selic "meta", definida pelo Copom, se diferencia da Selic "over" porque:',
  alternativas:['são exatamente a mesma taxa, sem qualquer diferença conceitual.','a Selic over é a taxa efetivamente praticada no mercado interbancário, que gira em torno da meta definida pelo Copom.','a Selic meta é divulgada pela FGV, e a Selic over pelo IBGE.','a Selic over é fixada pelo CMN, e a Selic meta pelo Bacen.','a Selic meta só existe para operações de câmbio.'],
- correta:1, comentario:'A Selic meta é o objetivo definido pelo Copom; a Selic over é a taxa que efetivamente se observa nas operações interbancárias diárias, gravitando em torno dessa meta.'},
+ correta:1, comentario:'A alternativa B está correta: a Selic over é a taxa efetivamente praticada nas operações interbancárias, que gravita em torno da meta definida pelo Copom (Selic meta). A pegadinha da alternativa A é dizer que as duas são "exatamente a mesma taxa" — a Cesgranrio gosta de testar essa distinção fina entre a taxa-objetivo e a taxa de mercado.'},
 {id:'at04', materia:'atualidades', topico:'ipca-inflacao', banca:'CEF', ano:2023, dificuldade:'facil',
  enunciado:'O índice oficial de inflação do Brasil, usado como referência para a meta de inflação perseguida pelo Banco Central, é calculado por qual instituição?',
  alternativas:['FGV','IBGE','Bacen','Tesouro Nacional','CVM'],
- correta:1, comentario:'O IPCA, índice oficial de inflação, é calculado mensalmente pelo IBGE e usado como referência pelo Bacen para perseguir a meta de inflação definida pelo CMN.'},
+ correta:1, comentario:'A alternativa B está correta: o IPCA, índice oficial de inflação, é calculado mensalmente pelo IBGE. A pegadinha da alternativa A é atribuir esse cálculo à FGV, que na verdade calcula o IGP-M — a FCC adora trocar o órgão responsável por cada índice de inflação.'},
 {id:'at05', materia:'atualidades', topico:'ipca-inflacao', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'O IGP-M, frequentemente usado em contratos de aluguel, é calculado por:',
  alternativas:['IBGE','FGV','Banco Central','Tesouro Nacional','Receita Federal'],
- correta:1, comentario:'O IGP-M é calculado pela FGV, com metodologia diferente do IPCA (mais peso de preços no atacado e maior sensibilidade ao câmbio), por isso mais volátil e usado principalmente em aluguéis.'},
+ correta:1, comentario:'A alternativa B está correta: o IGP-M é calculado pela FGV, com maior peso de preços no atacado e maior sensibilidade ao câmbio, por isso mais volátil e usado em contratos de aluguel. A pegadinha da alternativa A é atribuir esse índice ao IBGE, que na verdade calcula o IPCA — a Cesgranrio gosta de inverter os órgãos responsáveis pelos dois índices.'},
 {id:'at06', materia:'atualidades', topico:'ipca-inflacao', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'Em um cenário de elevação expressiva do IPCA, é correto esperar que:',
  alternativas:['o Bacen reduza a Selic para estimular o consumo.','o Copom tenda a elevar a Selic, encarecendo novos financiamentos.','o IGP-M passe a ser calculado pelo Bacen.','o CMN suspenda a meta de inflação automaticamente.','os bancos reduzam as taxas de empréstimo para compensar a inflação.'],
- correta:1, comentario:'A elevação do IPCA tende a levar o Copom a subir a Selic para conter a inflação, o que encarece imediatamente novos financiamentos e empréstimos.'},
+ correta:1, comentario:'A alternativa B está correta: a elevação expressiva do IPCA tende a levar o Copom a subir a Selic, encarecendo novos financiamentos. A pegadinha da alternativa A é sugerir o movimento oposto (redução da Selic) diante de inflação em alta — a FCC gosta de testar essa relação de causa e efeito entre IPCA e decisão do Copom.'},
 {id:'at07', materia:'atualidades', topico:'fintechs', banca:'BB', ano:2024, dificuldade:'dificil',
  enunciado:'Uma fintech autorizada a conceder crédito utilizando exclusivamente capital próprio, sem captar recursos de terceiros, é classificada pelo Bacen como:',
  alternativas:['Sociedade de Empréstimo entre Pessoas (SEP)','Sociedade de Crédito Direto (SCD)','Banco Múltiplo','Banco de Investimento','Instituição de Pagamento'],
- correta:1, comentario:'A SCD (Sociedade de Crédito Direto) concede crédito usando capital próprio, sem captar recursos do público — diferente da SEP, que apenas intermedeia empréstimos entre pessoas (P2P).'},
+ correta:1, comentario:'A alternativa B está correta: a SCD (Sociedade de Crédito Direto) concede crédito usando capital próprio, sem captar recursos do público. A pegadinha da alternativa A é trocar SCD por SEP — a Cesgranrio adora inverter essas duas siglas; memorize: SCD = capital próprio (Direto); SEP = intermediação Entre Pessoas (P2P).'},
 {id:'at08', materia:'atualidades', topico:'fintechs', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'A plataforma fintech que atua intermediando empréstimos do tipo peer-to-peer (P2P), conectando diretamente investidores e tomadores de crédito, é classificada como:',
  alternativas:['SCD','SEP','Banco Comercial','Banco de Desenvolvimento','Instituição de Pagamento'],
- correta:1, comentario:'A SEP (Sociedade de Empréstimo entre Pessoas) atua como intermediadora P2P, conectando quem quer investir/emprestar a quem quer tomar crédito, sem usar capital próprio na operação.'},
+ correta:1, comentario:'A alternativa B está correta: a SEP (Sociedade de Empréstimo entre Pessoas) intermedeia empréstimos P2P, conectando investidores a tomadores sem usar capital próprio. A pegadinha da alternativa A é trocar SEP por SCD — a FCC repete esse tipo de troca de siglas entre as duas categorias regulatórias de fintechs de crédito criadas pelo Bacen.'},
 {id:'at09', materia:'atualidades', topico:'criptomoedas', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'O Drex, projeto de moeda digital do Banco Central do Brasil, se diferencia das criptomoedas tradicionais porque:',
  alternativas:['é descentralizado, como o Bitcoin.','é centralizado, emitido e garantido pelo próprio Banco Central.','não possui qualquer relação com o real.','é negociado exclusivamente em exchanges privadas.','tem seu valor definido livremente pelo mercado, como o Bitcoin.'],
- correta:1, comentario:'O Drex é uma CBDC (moeda digital de banco central), portanto centralizada, emitida e garantida pelo Bacen — o oposto conceitual de uma criptomoeda descentralizada como o Bitcoin.'},
+ correta:1, comentario:'A alternativa B está correta: o Drex é uma CBDC, moeda digital centralizada, emitida e garantida pelo Banco Central — o oposto conceitual de uma criptomoeda descentralizada. A pegadinha da alternativa A é descrever o Drex como descentralizado "como o Bitcoin" — a Cesgranrio gosta de testar exatamente essa diferença entre CBDC e criptomoeda.'},
 {id:'at10', materia:'atualidades', topico:'criptomoedas', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'Uma característica fundamental das criptomoedas descentralizadas, como o Bitcoin, é:',
  alternativas:['terem seu valor garantido por um banco central.','não possuírem emissor central, com valor determinado por oferta e demanda no mercado.','serem reguladas e emitidas exclusivamente pelo Bacen.','terem paridade fixa e garantida com o dólar.','serem equivalentes a uma CBDC.'],
- correta:1, comentario:'Criptomoedas descentralizadas não têm emissor central nem garantia estatal — seu valor é determinado puramente pela oferta e demanda do mercado, ao contrário de uma CBDC como o Drex.'},
+ correta:1, comentario:'A alternativa B está correta: criptomoedas descentralizadas não têm emissor central, com valor determinado por oferta e demanda. A pegadinha da alternativa A é dizer que teriam "garantia de banco central" — isso descreveria uma CBDC, não uma criptomoeda. A FCC adora inverter essas características entre os dois conceitos.'},
 {id:'at11', materia:'atualidades', topico:'esg', banca:'BB', ano:2024, dificuldade:'medio',
  enunciado:'A sigla ESG, no contexto da responsabilidade socioambiental no setor bancário, representa:',
  alternativas:['Economia, Sociedade e Governo','Environmental, Social and Governance','Estratégia, Solvência e Garantia','Empréstimo, Seguro e Garantia','Eficiência, Sustentabilidade e Gestão'],
- correta:1, comentario:'ESG significa Environmental, Social and Governance (Ambiental, Social e Governança) — critérios usados para avaliar o impacto e responsabilidade das empresas além do resultado financeiro.'},
+ correta:1, comentario:'A alternativa B está correta: ESG significa Environmental, Social and Governance. A pegadinha das demais alternativas é criar siglas parecidas mas erradas (como "Economia, Sociedade e Governo") — a Cesgranrio testa a memorização exata do significado da sigla em inglês.'},
 {id:'at12', materia:'atualidades', topico:'esg', banca:'CEF', ano:2023, dificuldade:'dificil',
  enunciado:'A Política de Responsabilidade Socioambiental (PRSA), exigida pelo Banco Central, deve ser adotada:',
  alternativas:['apenas por bancos de grande porte.','apenas por bancos públicos.','por todas as instituições financeiras autorizadas a funcionar pelo Bacen, de forma proporcional ao porte.','apenas por instituições que operam no mercado de capitais.','de forma opcional, a critério de cada instituição.'],
- correta:2, comentario:'A PRSA é obrigatória para todas as instituições financeiras autorizadas pelo Bacen, independentemente do porte, aplicada de forma proporcional à complexidade das operações — não é opcional nem restrita a grandes bancos.'},
+ correta:2, comentario:'A alternativa C está correta: a PRSA é obrigatória para todas as instituições financeiras autorizadas pelo Bacen, de forma proporcional ao porte, sem isenção. A pegadinha da alternativa A é restringir essa obrigatoriedade a "bancos de grande porte" — a FCC gosta de testar se o candidato sabe que a proporcionalidade não significa isenção para instituições menores.'},
 {id:'at13', materia:'atualidades', topico:'regulacoes-bacen', banca:'BB', ano:2024, dificuldade:'dificil',
  enunciado:'A regulação do Bacen/CMN sobre o crédito rotativo do cartão de crédito, em vigor desde 2024, estabeleceu um teto de juros equivalente a:',
  alternativas:['50% do valor da dívida original','100% do valor da dívida original','200% do valor da dívida original','não há teto, apenas recomendação.','30% ao mês, sem relação com a dívida original.'],
- correta:1, comentario:'A regra de 2024 estabeleceu que os encargos do rotativo do cartão não podem superar 100% do valor da dívida original, evitando o efeito de "bola de neve" que historicamente multiplicava as dívidas em poucos meses.'},
+ correta:1, comentario:'A alternativa B está correta: a regulação de 2024 estabeleceu um teto de juros do rotativo equivalente a 100% do valor da dívida original. A pegadinha das demais alternativas é alterar esse percentual (50%, 200%) — a Cesgranrio costuma testar esse número exato, que é o coração da nova regra de proteção ao consumidor.'},
 {id:'at14', materia:'atualidades', topico:'regulacoes-bacen', banca:'CEF', ano:2023, dificuldade:'medio',
  enunciado:'Após o período de tolerância inicial no rotativo do cartão de crédito, o cliente que permanece nessa modalidade deve, segundo a regulação vigente, ser:',
  alternativas:['impedido de usar o cartão por 12 meses.','migrado obrigatoriamente para uma linha de crédito mais barata, como o parcelamento da fatura.','cobrado em dobro na fatura seguinte.','automaticamente inscrito em cadastros de inadimplentes.','isentado de qualquer cobrança de juros.'],
- correta:1, comentario:'Após o ciclo de tolerância, o cliente que permanece no rotativo deve ser migrado para uma linha de crédito mais barata, como o parcelamento da fatura, medida que busca reduzir o superendividamento das famílias.'},
+ correta:1, comentario:'A alternativa B está correta: após o período de tolerância, o cliente que permanece no rotativo deve ser migrado para uma linha mais barata, como o parcelamento da fatura. A pegadinha da alternativa A é sugerir um bloqueio do cartão por 12 meses, medida que não existe na regulação — a FCC gosta de incluir penalidades inventadas como distratores nesse tema.'},
 {id:'at15', materia:'atualidades', topico:'regulacoes-bacen', banca:'BB', ano:2024, dificuldade:'facil',
  enunciado:'A principal motivação da regulação do Bacen sobre o teto de juros do rotativo do cartão de crédito foi:',
  alternativas:['aumentar a receita dos bancos com o rotativo.','reduzir o superendividamento das famílias brasileiras, evitando que dívidas cresçam indefinidamente.','extinguir totalmente o uso do cartão de crédito no país.','padronizar o design dos cartões de crédito.','aumentar o limite de crédito disponível para todos os clientes.'],
- correta:1, comentario:'A medida busca proteger o consumidor, reduzindo o superendividamento das famílias, ao impedir que a dívida do rotativo cresça indefinidamente sem limite — alinhada a outras iniciativas recentes de proteção ao consumidor de crédito.'},
+ correta:1, comentario:'A alternativa B está correta: a motivação principal da regulação foi reduzir o superendividamento das famílias, evitando que a dívida do rotativo cresça indefinidamente. A pegadinha da alternativa A é inverter o objetivo da norma, sugerindo que ela visaria aumentar a receita dos bancos — a Cesgranrio sempre testa se o candidato entende o propósito de proteção ao consumidor por trás dessas regulações recentes.'},
+
+// ═══ ATENDIMENTO BANCÁRIO (10) ═══
+{id:'ab01', materia:'atendimento', topico:'perfil-cliente-moderno', banca:'BB', ano:2024, dificuldade:'facil',
+ enunciado:'O conceito de atendimento "omnichannel" no setor bancário se refere a:',
+ alternativas:['oferecer atendimento apenas pelo aplicativo do banco, eliminando agências físicas.','disponibilizar vários canais de atendimento de forma isolada, sem integração entre eles.','integrar todos os canais de atendimento (app, internet banking, agência, chat) de forma consistente, permitindo que o cliente transite entre eles sem perder contexto.','restringir o atendimento humanizado apenas às agências físicas.','um sistema exclusivo de atendimento por telefone.'],
+ correta:2, comentario:'A alternativa C está correta: omnichannel significa integração entre os canais, não apenas a presença simultânea em vários deles — o cliente deve conseguir começar uma interação em um canal e continuar em outro sem perder contexto. A pegadinha da alternativa B é descrever "multicanal sem integração" como se fosse omnichannel — são conceitos diferentes: multicanal é só ter vários canais; omnichannel é integrá-los. A Cesgranrio costuma cobrar exatamente essa diferença entre multicanalidade e omnicanalidade.'},
+{id:'ab02', materia:'atendimento', topico:'perfil-cliente-moderno', banca:'CEF', ano:2023, dificuldade:'medio',
+ enunciado:'Sobre a jornada do cliente bancário moderno, é correto afirmar que:',
+ alternativas:['ela é sempre linear, começando e terminando no mesmo canal.','o cliente tende a usar múltiplos canais de forma intercambiável ao longo da mesma jornada, exigindo consistência no atendimento.','o cliente moderno só usa canais digitais, rejeitando completamente o atendimento presencial.','a jornada do cliente não deve ser considerada no planejamento do atendimento bancário.','agências físicas se tornaram irrelevantes para a jornada do cliente.'],
+ correta:1, comentario:'A alternativa B está correta: a jornada do cliente moderno raramente é linear — ele pode pesquisar um produto no app, tirar dúvida no chat e fechar contrato na agência, exigindo atendimento consistente em todos os pontos de contato. A pegadinha da alternativa C é radicalizar a preferência por canais digitais, ignorando que muitos clientes ainda combinam digital e presencial. A FCC gosta de testar a visão mais realista e atual da jornada multicanal, sem extremismos.'},
+{id:'ab03', materia:'atendimento', topico:'comunicacao-eficaz', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'No atendimento bancário, a comunicação assertiva se caracteriza por:',
+ alternativas:['impor a opinião do atendente, ignorando a posição do cliente.','expressar-se de forma clara e direta, respeitando o cliente, sem ser passiva nem agressiva.','evitar dar qualquer posicionamento, para não desagradar o cliente.','usar linguagem técnica e jurídica para parecer mais profissional.','elevar o tom de voz para demonstrar autoridade sobre o assunto.'],
+ correta:1, comentario:'A alternativa B está correta: comunicação assertiva é se expressar de forma clara, direta e respeitosa, sem submissão (passividade) nem imposição (agressividade). A pegadinha da alternativa A é descrever a postura agressiva como se fosse assertividade — são conceitos opostos. A Cesgranrio cobra muito essa diferença entre comunicação assertiva e comunicação agressiva/passiva, um dos temas centrais de atendimento bancário.'},
+{id:'ab04', materia:'atendimento', topico:'comunicacao-eficaz', banca:'CEF', ano:2023, dificuldade:'facil',
+ enunciado:'Em vez de dizer "será processado o débito conforme cláusula contratual", um atendimento com comunicação clara e adaptada ao cliente diria:',
+ alternativas:['"isso é o que está no contrato, não posso alterar."','"o valor será debitado automaticamente todo dia 5."','"você deveria ter lido o contrato antes de assinar."','"esse é um jargão técnico que não preciso explicar."','"entre em contato com o jurídico para entender."'],
+ correta:1, comentario:'A alternativa B está correta: comunicação eficaz traduz o jargão técnico-contratual em linguagem simples e direta, sem perder a precisão da informação. A pegadinha das alternativas A, C e E é transferir ao cliente a responsabilidade de entender um jargão que o próprio atendente deveria simplificar — a FCC valoriza alternativas que mostram o atendente assumindo a tarefa de "traduzir" a informação, não de cobrar esse entendimento do cliente.'},
+{id:'ab05', materia:'atendimento', topico:'canais-digitais', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'A ordem hierárquica correta para escalonamento de uma reclamação bancária não resolvida é:',
+ alternativas:['Ouvidoria → SAC → Bacen/Procon','SAC → Ouvidoria → Bacen/Procon','Bacen → SAC → Ouvidoria','Procon → Bacen → SAC','Ouvidoria → Bacen → SAC'],
+ correta:1, comentario:'A alternativa B está correta: o cliente deve primeiro buscar o SAC; se não resolvido em até 5 dias úteis, pode escalar para a ouvidoria do banco, última instância interna antes de recorrer a órgãos externos como Bacen ou Procon. A pegadinha das demais alternativas é embaralhar essa ordem, colocando órgãos externos antes das instâncias internas — a Cesgranrio cobra com frequência essa sequência exata de escalonamento.'},
+{id:'ab06', materia:'atendimento', topico:'canais-digitais', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'Sobre os canais digitais de atendimento bancário, é correto afirmar que:',
+ alternativas:['o chatbot deve ser usado para resolver qualquer tipo de reclamação formal complexa.','cada canal tem um propósito específico: chatbot para dúvidas simples e rápidas, SAC para reclamações formais e ouvidoria como última instância interna.','a ouvidoria deve ser o primeiro canal de contato do cliente, antes do SAC.','redes sociais nunca devem ser usadas como canal oficial de atendimento.','o SAC substitui integralmente a função da ouvidoria.'],
+ correta:1, comentario:'A alternativa B está correta: cada canal tem um papel definido — chatbot resolve dúvidas simples e rápidas, SAC trata reclamações formais, e a ouvidoria funciona como última instância interna antes de órgãos externos. A pegadinha da alternativa C é inverter a ordem, colocando a ouvidoria antes do SAC — a FCC gosta de testar se o candidato sabe que a ouvidoria só deve ser acionada depois do SAC, e não no lugar dele.'},
+{id:'ab07', materia:'atendimento', topico:'etica-atendimento', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'O sigilo bancário pode ser quebrado, sem autorização do cliente, em casos como:',
+ alternativas:['quando um familiar do cliente solicitar informalmente.','quando houver ordem judicial, requisição de CPI ou solicitação da Receita Federal nos termos da lei.','sempre que o gerente julgar conveniente para fechar uma venda.','quando outro banco solicitar informalmente por telefone.','nunca — o sigilo bancário é absoluto e sem exceções.'],
+ correta:1, comentario:'A alternativa B está correta: o sigilo bancário tem exceções legais expressamente previstas, como ordem judicial, requisição de CPI e solicitação da Receita Federal. A pegadinha da alternativa E é tratar o sigilo como "absoluto, sem exceções" — essa é a armadilha mais cobrada nesse tema. A Cesgranrio adora testar justamente essas hipóteses legais de quebra de sigilo, que costumam ser confundidas com solicitações informais (alternativas A e D), que nunca autorizam a quebra.'},
+{id:'ab08', materia:'atendimento', topico:'etica-atendimento', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'Um atendente que, para garantir o fechamento de uma venda, omite informações sobre taxas e custos de um produto financeiro está:',
+ alternativas:['agindo corretamente, pois o foco deve ser o resultado comercial.','violando o dever de transparência e o Código de Defesa do Consumidor, que exigem informação clara sobre custos e riscos antes da contratação.','seguindo a prática recomendada de venda consultiva.','exercendo seu direito de negociação livre com o cliente.','aplicando corretamente o conceito de suitability.'],
+ correta:1, comentario:'A alternativa B está correta: omitir informações relevantes sobre custos e riscos viola o dever de transparência e o Código de Defesa do Consumidor, mesmo que isso "ajude" a fechar a venda no curto prazo. A pegadinha da alternativa C é chamar essa omissão de "venda consultiva" — pelo contrário, a venda consultiva exige transparência total. A FCC gosta de testar se o candidato reconhece a omissão de informação como prática antiética, independentemente do resultado comercial.'},
+{id:'ab09', materia:'atendimento', topico:'cx-bancario', banca:'BB', ano:2024, dificuldade:'medio',
+ enunciado:'Diferente do CSAT, o NPS é uma métrica que avalia principalmente:',
+ alternativas:['a satisfação pontual com uma interação específica.','a lealdade geral do cliente à marca, e não apenas uma interação isolada.','exclusivamente a velocidade de resposta no chat.','apenas a opinião de clientes que abriram reclamação.','o número de produtos vendidos por cliente.'],
+ correta:1, comentario:'A alternativa B está correta: o NPS mede a lealdade geral do cliente à marca ("recomendaria a um amigo?"), diferente do CSAT, que mede a satisfação pontual de uma interação específica. A pegadinha da alternativa A é descrever justamente o conceito de CSAT como se fosse o NPS — a Cesgranrio cobra com frequência essa diferenciação entre as duas métricas de experiência do cliente (CX).'},
+{id:'ab10', materia:'atendimento', topico:'tratamento-reclamacoes', banca:'CEF', ano:2023, dificuldade:'dificil',
+ enunciado:'A sigla FCR (First Contact Resolution), citada em editais recentes de atendimento bancário, representa:',
+ alternativas:['o tempo médio de espera na fila do SAC.','a resolução do problema do cliente já no primeiro contato, sem necessidade de retorno.','o número de reclamações registradas por mês.','a taxa de cancelamento de produtos bancários.','o índice de clientes que migraram para outro banco.'],
+ correta:1, comentario:'A alternativa B está correta: FCR mede a capacidade de resolver o problema do cliente já no primeiro contato, sem necessidade de reabrir o atendimento. A pegadinha da alternativa A é confundir FCR com tempo de espera — são métricas diferentes: uma mede eficácia da resolução, outra mede velocidade de atendimento. A FCC gosta de testar se o candidato distingue métricas de eficiência (como FCR) de métricas de volume ou tempo.'},
 ];
 
 // ───────────────────────────────────────────
@@ -1020,6 +1135,7 @@ const SIMULADOS_PRONTOS = [
   {id:'so-bancario',       nome:'Só Conhecimentos Bancários',   filtro:{materia:'bancario'},  qtd:15},
   {id:'so-vendas',         nome:'Só Vendas e Negociação',       filtro:{materia:'vendas'},    qtd:10},
   {id:'so-atualidades',    nome:'Só Atualidades',               filtro:{materia:'atualidades'}, qtd:10},
+  {id:'so-atendimento',    nome:'Só Atendimento Bancário',      filtro:{materia:'atendimento'}, qtd:10},
 ];
 
 // ───────────────────────────────────────────
@@ -1169,6 +1285,41 @@ function responderQuestaoDoDia(i){
   toast(correta ? 'Resposta correta! 🎉' : 'Resposta incorreta', correta?'success':'error');
   renderInicio();
 }
+function abrirTopicoDireto(id){
+  const t = TOPICS.find(function(x){ return x.id===id; });
+  if(!t) return;
+  contentFixAnswers = {};
+  contentState = {view:'topico', materia:t.materia, topicoId:id, cameFrom:'topicos'};
+  switchTab('conteudo');
+}
+function getProximoTopicoNaoConcluido(){
+  return TOPICS.find(function(t){ return !isTopicoConcluido(t.id); }) || null;
+}
+function renderBannerMomento(perfil){
+  if(!perfil || !perfil.momento_estudo) return '';
+  if(perfil.momento_estudo==='iniciante'){
+    const t = TOPICS[0];
+    return '<div class="card" style="background:var(--blue-light);" onclick="abrirTopicoDireto(\''+t.id+'\')" >'+
+      '<div style="font-weight:700;font-size:14px;margin-bottom:4px;">🌱 Comece por aqui</div>'+
+      '<p class="muted" style="margin-bottom:10px;">Vá para a aba Conteúdo e estude o primeiro tópico de Conhecimentos Bancários.</p>'+
+      '<button class="btn btn-primary btn-block btn-sm" onclick="event.stopPropagation();abrirTopicoDireto(\''+t.id+'\')">Começar: '+t.titulo+'</button></div>';
+  }
+  if(perfil.momento_estudo==='retomada'){
+    const t = getProximoTopicoNaoConcluido();
+    if(!t) return '';
+    return '<div class="card" style="background:var(--green-light);" onclick="abrirTopicoDireto(\''+t.id+'\')">'+
+      '<div style="font-weight:700;font-size:14px;margin-bottom:4px;">🔄 Continue de onde parou</div>'+
+      '<p class="muted" style="margin-bottom:10px;">'+t.titulo+' ('+MATERIAS[t.materia].nome+')</p>'+
+      '<button class="btn btn-success btn-block btn-sm" onclick="event.stopPropagation();abrirTopicoDireto(\''+t.id+'\')">Continuar estudando</button></div>';
+  }
+  if(perfil.momento_estudo==='reta_final'){
+    return '<div class="card" style="background:var(--orange-light);" onclick="switchTab(\'simulados\')">'+
+      '<div style="font-weight:700;font-size:14px;margin-bottom:4px;">🎯 Reta final</div>'+
+      '<p class="muted" style="margin-bottom:10px;">Você já tem base — foque em questões e simulados para fixar e testar seu desempenho.</p>'+
+      '<button class="btn btn-secondary btn-block btn-sm" onclick="event.stopPropagation();switchTab(\'simulados\')">Ir para Simulados</button></div>';
+  }
+  return '';
+}
 function abrirSheetDataProva(){
   openSheet('Data da prova', '<div class="field"><label>Quando é a sua prova?</label><input type="date" id="sheet-data-prova"></div><button class="btn btn-primary btn-block" onclick="salvarDataProva()">Salvar</button>');
 }
@@ -1231,6 +1382,7 @@ function renderInicio(){
           '<div class="hero-stat"><b>'+pctAcerto+'%</b><span>acerto</span></div>'+
           '<div class="hero-stat"><b>'+streakDias+'</b><span>dias seguidos</span></div>'+
         '</div></div>'+
+      renderBannerMomento(perfil)+
       '<div class="home-grid">'+
         '<div class="home-col-a">'+
           countdownHtml+
@@ -1287,7 +1439,7 @@ window.addEventListener('resize', function(){
 // ───────────────────────────────────────────
 // ABA 2 — CONTEÚDO
 // ───────────────────────────────────────────
-let contentState = { view:'materias', materia:null, topicoId:null };
+let contentState = { view:'materias', materia:null, topicoId:null, cameFrom:null };
 let contentFixAnswers = {};
 
 function getProgressoTopicos(){ return lsGet('ba_progresso_topicos', []); }
@@ -1312,10 +1464,16 @@ function pctConcluidoMateria(materiaKey){
 function renderConteudo(){
   if(contentState.view==='topico') return renderConteudoTopico();
   if(contentState.view==='topicos') return renderConteudoTopicos();
+  if(contentState.view==='revisao') return renderConteudoRevisao();
   return renderConteudoMaterias();
 }
 
+function getTopicosConcluidosLivres(){
+  return TOPICS.filter(function(t){ return isTopicoConcluido(t.id); });
+}
+
 function renderConteudoMaterias(){
+  const qtdRevisao = getTopicosConcluidosLivres().length;
   const cardsHtml = Object.keys(MATERIAS).map(function(m){
     const mat = MATERIAS[m];
     const pct = pctConcluidoMateria(m);
@@ -1328,10 +1486,35 @@ function renderConteudoMaterias(){
     '</div>';
   }).join('');
   document.getElementById('page-conteudo').innerHTML =
-    '<div class="navbar"><h1>Conteúdo</h1></div><div class="page-pad"><div class="materias-grid">'+cardsHtml+'</div></div>';
+    '<div class="navbar"><h1>Conteúdo</h1></div><div class="page-pad">'+
+      '<div class="card card-revisao" onclick="abrirRevisaoLivre()">'+
+        '<div class="card-row"><div style="font-size:28px;">📖</div>'+
+        '<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></div>'+
+        '<div style="font-size:16px;font-weight:700;margin-top:8px;">Revisão Livre</div>'+
+        '<div class="muted">Você tem '+qtdRevisao+' módulos disponíveis para revisão livre</div>'+
+      '</div>'+
+      '<div class="materias-grid">'+cardsHtml+'</div>'+
+    '</div>';
 }
-function abrirMateria(m){ contentState = {view:'topicos', materia:m, topicoId:null}; renderConteudo(); }
-function voltarMaterias(){ contentState = {view:'materias', materia:null, topicoId:null}; renderConteudo(); }
+function abrirMateria(m){ contentState = {view:'topicos', materia:m, topicoId:null, cameFrom:null}; renderConteudo(); }
+function voltarMaterias(){ contentState = {view:'materias', materia:null, topicoId:null, cameFrom:null}; renderConteudo(); }
+
+function abrirRevisaoLivre(){ contentState = {view:'revisao', materia:null, topicoId:null, cameFrom:null}; renderConteudo(); }
+function renderConteudoRevisao(){
+  const topicos = getTopicosConcluidosLivres();
+  const itemsHtml = topicos.map(function(t){
+    const mat = MATERIAS[t.materia];
+    return '<div class="card" onclick="abrirTopicoDeRevisao(\''+t.id+'\')" style="cursor:pointer;display:flex;align-items:center;gap:10px;">'+
+      '<span class="badge badge-'+mat.cor+'">'+mat.icon+'</span>'+
+      '<span style="flex:1;font-size:14.5px;font-weight:600;">'+t.titulo+'</span>'+
+      '<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>'+
+    '</div>';
+  }).join('') || '<div class="empty-state"><p>Conclua tópicos nas matérias para liberar a revisão livre. 📖</p></div>';
+  document.getElementById('page-conteudo').innerHTML =
+    '<div class="navbar"><button class="nav-back" onclick="voltarMaterias()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:17px;">📖 Revisão Livre</h1><div class="nav-side"></div></div>'+
+    '<div class="page-pad"><p class="muted" style="margin-bottom:12px;">Reabra a teoria e refaça as questões de fixação de qualquer tópico já concluído, sem perder seu progresso.</p><div class="topicos-grid">'+itemsHtml+'</div></div>';
+}
+function abrirTopicoDeRevisao(id){ contentFixAnswers = {}; contentState.view='topico'; contentState.topicoId=id; contentState.cameFrom='revisao'; renderConteudo(); }
 
 function renderConteudoTopicos(){
   const mat = MATERIAS[contentState.materia];
@@ -1348,8 +1531,12 @@ function renderConteudoTopicos(){
     '<div class="navbar"><button class="nav-back" onclick="voltarMaterias()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:17px;">'+mat.icon+' '+mat.nome+'</h1><div class="nav-side"></div></div>'+
     '<div class="page-pad"><div class="topicos-grid">'+itemsHtml+'</div></div>';
 }
-function abrirTopico(id){ contentFixAnswers = {}; contentState.view='topico'; contentState.topicoId=id; renderConteudo(); }
+function abrirTopico(id){ contentFixAnswers = {}; contentState.view='topico'; contentState.topicoId=id; contentState.cameFrom='topicos'; renderConteudo(); }
 function voltarTopicos(){ contentState.view='topicos'; contentState.topicoId=null; renderConteudo(); }
+function voltarDeTopico(){
+  if(contentState.cameFrom==='revisao'){ contentState.view='revisao'; contentState.topicoId=null; renderConteudo(); }
+  else { voltarTopicos(); }
+}
 
 function renderConteudoTopico(){
   const t = TOPICS.find(function(x){ return x.id===contentState.topicoId; });
@@ -1362,7 +1549,7 @@ function renderConteudoTopico(){
   }).join('') || '<div class="empty-state"><p>Sem questões de fixação para este tópico ainda.</p></div>';
 
   document.getElementById('page-conteudo').innerHTML =
-    '<div class="navbar"><button class="nav-back" onclick="voltarTopicos()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:14px;">'+t.titulo+'</h1><div class="nav-side"></div></div>'+
+    '<div class="navbar"><button class="nav-back" onclick="voltarDeTopico()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Voltar</button><h1 style="font-size:14px;">'+t.titulo+'</h1><div class="nav-side"></div></div>'+
     '<div class="page-pad">'+
       '<div class="topico-grid">'+
         '<div class="topico-col-theory">'+
@@ -1447,7 +1634,7 @@ function renderSimulados(){
 
 function renderSimuladosLista(){
   const filtro = simState.filtro;
-  const pillsHtml = ['todos','bancario','vendas','atualidades'].map(function(f){
+  const pillsHtml = ['todos','bancario','vendas','atualidades','atendimento'].map(function(f){
     const label = f==='todos' ? 'Todos' : MATERIAS[f].nome;
     return '<button class="pill'+(filtro===f?' active':'')+'" onclick="filtrarSimulados(\''+f+'\')">'+label+'</button>';
   }).join('');
@@ -1502,6 +1689,7 @@ function abrirSheetNovoSimulado(){
       '<option value="bancario">Conhecimentos Bancários</option>'+
       '<option value="vendas">Vendas e Negociação</option>'+
       '<option value="atualidades">Atualidades</option>'+
+      '<option value="atendimento">Atendimento Bancário</option>'+
       '<option value="misto">Misto (todas)</option>'+
     '</select></div>'+
     '<div class="field"><label>Quantidade</label><select id="novo-sim-qtd">'+
@@ -1983,12 +2171,25 @@ function renderPerfil(){
       '<div class="section-title">Planos</div>'+
       '<div class="plan-card highlight"><div class="card-row"><b>Free</b><span class="badge badge-green">Atual</span></div>'+
         '<p class="muted" style="margin-top:4px;">10 mensagens de IA/dia, conteúdo e simulados completos.</p></div>'+
-      '<div class="plan-card"><div class="card-row"><b>Mensal — R$ 49,90</b><span class="badge badge-gray">Em breve</span></div>'+
-        '<p class="muted" style="margin-top:4px;">IA ilimitada e simulados extras.</p>'+
-        '<button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="window.location.hash=\'upgrade-mensal\'">Assinar</button></div>'+
-      '<div class="plan-card"><div class="card-row"><b>Vitalício — R$ 197</b><span class="badge badge-gray">Em breve</span></div>'+
-        '<p class="muted" style="margin-top:4px;">Acesso vitalício a todos os recursos.</p>'+
-        '<button class="btn btn-secondary btn-block" style="margin-top:10px;" onclick="window.location.hash=\'upgrade-vitalicio\'">Assinar</button></div>'+
+      '<div class="plano-card destaque">'+
+        '<span class="badge-lancamento">🔥 Oferta de lançamento</span>'+
+        '<h3>Acesso Vitalício</h3>'+
+        '<div class="preco-ancoragem"><span class="preco-de">De R$ 397</span><span class="preco-por">por R$ 197</span></div>'+
+        '<p class="preco-obs">ou parcele no cartão</p>'+
+        '<ul class="beneficios-lista">'+
+          '<li>✅ Acesso a todas as matérias e módulos</li>'+
+          '<li>✅ Questões comentadas ilimitadas</li>'+
+          '<li>✅ Assistente IA sem limite diário</li>'+
+          '<li>✅ Revisão livre de todos os módulos concluídos</li>'+
+          '<li>✅ Atualizações futuras da plataforma incluídas</li>'+
+          '<li>✅ Acesso vitalício — sem mensalidade</li>'+
+        '</ul>'+
+        '<button class="btn btn-primary btn-block" onclick="window.location.hash=\'upgrade-vitalicio\'">Garantir acesso vitalício</button>'+
+        '<p class="aviso-pequeno">Oferta por tempo limitado. Valor pode mudar conforme novos módulos forem adicionados.</p>'+
+      '</div>'+
+      '<div class="plano-card plano-alternativa"><div class="card-row"><h3>Mensal — R$ 49,90</h3><span class="badge badge-gray">Alternativa</span></div>'+
+        '<p class="muted" style="margin-top:4px;margin-bottom:10px;">IA ilimitada e simulados extras, cobrados mês a mês.</p>'+
+        '<button class="btn btn-secondary btn-block" onclick="window.location.hash=\'upgrade-mensal\'">Assinar mensal</button></div>'+
       '<button class="btn btn-danger btn-block" style="margin-top:20px;" onclick="confirmarResetDados()">Resetar dados</button>'+
     '</div>';
 }
@@ -2047,11 +2248,18 @@ function resetarDados(){
 // ONBOARDING
 // ───────────────────────────────────────────
 let obConcurso = null;
+let obMomento = null;
 function obSelectConcurso(btn, val){
   obConcurso = val;
   btn.parentElement.querySelectorAll('.ob-opt').forEach(b=>b.classList.remove('selected'));
   btn.classList.add('selected');
   setTimeout(()=>obNext(2), 200);
+}
+function obSelectMomento(btn, val){
+  obMomento = val;
+  btn.parentElement.querySelectorAll('.ob-opt').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  setTimeout(()=>obNext(3), 200);
 }
 function obNext(n){
   document.querySelectorAll('.ob-slide').forEach(s=>s.classList.toggle('active', +s.dataset.slide===n));
@@ -2063,6 +2271,7 @@ function finishOnboarding(){
   savePerfil({
     nome: nome,
     concurso_alvo: obConcurso || 'Ambos',
+    momento_estudo: obMomento || 'iniciante',
     data_prova: dataProva,
     meta_diaria: 20,
   });
